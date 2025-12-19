@@ -89,9 +89,9 @@ export default function Projects() {
                 <UtensilsCrossed className="h-5 w-5" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold tracking-tight">Chick-fil-A Project Tracker</h1>
+                <h1 className="text-2xl font-bold tracking-tight">Portfolio Management Tool</h1>
                 <p className="text-sm text-primary-foreground/80 mt-0.5">
-                  {user.email} • {user.role}
+                  Restaurant Areas Design • {user.email}
                 </p>
               </div>
             </div>
