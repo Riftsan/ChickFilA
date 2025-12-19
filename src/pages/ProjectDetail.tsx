@@ -44,6 +44,7 @@ import {
 } from "@/components/ui/dialog";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProjectForm } from "@/components/ProjectForm";
 import { TaskForm } from "@/components/TaskForm";
 import { TaskTable } from "@/components/TaskTable";
@@ -51,6 +52,12 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { ProjectDetailSkeleton } from "@/components/LoadingSkeleton";
 import { RoleGuard } from "@/components/RoleGuard";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { MilestoneTimeline } from "@/components/MilestoneTimeline";
+import { BudgetCard } from "@/components/BudgetCard";
+import { ResourceAllocation } from "@/components/ResourceAllocation";
+import { AccomplishmentsList } from "@/components/AccomplishmentsList";
+import { ProjectMaterials } from "@/components/ProjectMaterials";
+import { CollaborationNotes } from "@/components/CollaborationNotes";
 
 export default function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
@@ -338,109 +345,180 @@ export default function ProjectDetail() {
             />
           </Card>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card className="p-6 space-y-4">
-              <div>
-                <h3 className="text-sm font-medium text-muted-foreground">Division</h3>
-                <p className="mt-1">{project.division}</p>
-              </div>
-              
-              <div>
-                <h3 className="text-sm font-medium text-muted-foreground">Priority</h3>
-                <div className="mt-1">
-                  <Badge variant={`priority-${project.priority.toLowerCase()}` as any}>
-                    {project.priority}
-                  </Badge>
+          <Tabs defaultValue="overview" className="w-full">
+            <TabsList className="grid w-full grid-cols-6 mb-6">
+              <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="milestones">Milestones</TabsTrigger>
+              <TabsTrigger value="budget">Budget</TabsTrigger>
+              <TabsTrigger value="resources">Resources</TabsTrigger>
+              <TabsTrigger value="materials">Materials</TabsTrigger>
+              <TabsTrigger value="tasks">Tasks ({tasks.length})</TabsTrigger>
+            </TabsList>
+
+            {/* Overview Tab */}
+            <TabsContent value="overview" className="space-y-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card className="p-6 space-y-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Badge variant="outline">{project.projectType}</Badge>
+                  </div>
+                  
+                  <div>
+                    <h3 className="text-sm font-medium text-muted-foreground">Division</h3>
+                    <p className="mt-1">{project.division}</p>
+                  </div>
+                  
+                  <div>
+                    <h3 className="text-sm font-medium text-muted-foreground">Priority</h3>
+                    <div className="mt-1">
+                      <Badge variant={`priority-${project.priority.toLowerCase()}` as any}>
+                        {project.priority}
+                      </Badge>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <h3 className="text-sm font-medium text-muted-foreground">Status</h3>
+                    <div className="mt-1">
+                      <ProjectStatusBadge status={project.status} />
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <h3 className="text-sm font-medium text-muted-foreground">Owners</h3>
+                    <div className="mt-1 flex flex-wrap gap-2">
+                      {project.owners.map(owner => (
+                        <Badge key={owner.id} variant="secondary">
+                          {owner.name}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <h3 className="text-sm font-medium text-muted-foreground">Start Date</h3>
+                      <p className="mt-1">{format(new Date(project.startDate), "PPP")}</p>
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-medium text-muted-foreground">End Date</h3>
+                      <p className="mt-1">{format(new Date(project.endDate), "PPP")}</p>
+                    </div>
+                  </div>
+                </Card>
+                
+                <div className="space-y-6">
+                  <Card className="p-6">
+                    <h3 className="text-sm font-medium text-muted-foreground mb-2">
+                      Project Information
+                    </h3>
+                    <p className="whitespace-pre-wrap">{project.info || "No information provided"}</p>
+                  </Card>
+                  
+                  <Card className="p-6">
+                    <h3 className="text-sm font-medium text-muted-foreground mb-2">
+                      Barriers / Challenges
+                    </h3>
+                    <p className="whitespace-pre-wrap">{project.barriers || "No barriers identified"}</p>
+                  </Card>
                 </div>
               </div>
-              
-              <div>
-                <h3 className="text-sm font-medium text-muted-foreground">Status</h3>
-                <div className="mt-1">
-                  <ProjectStatusBadge status={project.status} />
+
+              {/* Accomplishments & Collaboration on Overview */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {project.accomplishments && project.accomplishments.length > 0 && (
+                  <AccomplishmentsList accomplishments={project.accomplishments} />
+                )}
+                {project.collaborationNotes && project.collaborationNotes.length > 0 && (
+                  <CollaborationNotes notes={project.collaborationNotes} />
+                )}
+              </div>
+            </TabsContent>
+
+            {/* Milestones Tab */}
+            <TabsContent value="milestones">
+              {project.milestones && project.milestones.length > 0 ? (
+                <MilestoneTimeline milestones={project.milestones} />
+              ) : (
+                <Card className="p-6 text-center text-muted-foreground">
+                  No milestones defined for this project
+                </Card>
+              )}
+            </TabsContent>
+
+            {/* Budget Tab */}
+            <TabsContent value="budget">
+              {project.budget ? (
+                <BudgetCard budget={project.budget} />
+              ) : (
+                <Card className="p-6 text-center text-muted-foreground">
+                  No budget information available
+                </Card>
+              )}
+            </TabsContent>
+
+            {/* Resources Tab */}
+            <TabsContent value="resources">
+              {project.resourceNeeds && project.resourceNeeds.length > 0 ? (
+                <ResourceAllocation resourceNeeds={project.resourceNeeds} />
+              ) : (
+                <Card className="p-6 text-center text-muted-foreground">
+                  No resource allocations defined
+                </Card>
+              )}
+            </TabsContent>
+
+            {/* Materials Tab */}
+            <TabsContent value="materials">
+              {project.materials && project.materials.length > 0 ? (
+                <ProjectMaterials materials={project.materials} />
+              ) : (
+                <Card className="p-6 text-center text-muted-foreground">
+                  No materials uploaded yet
+                </Card>
+              )}
+            </TabsContent>
+
+            {/* Tasks Tab */}
+            <TabsContent value="tasks" className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <h2 className="text-xl font-semibold">Tasks</h2>
+                  <div className="flex gap-2">
+                    {Object.entries(statusCounts).map(([status, count]) => (
+                      <Badge key={status} variant="outline">
+                        {status}: {count}
+                      </Badge>
+                    ))}
+                  </div>
                 </div>
+                
+                <RoleGuard>
+                  <Button
+                    onClick={() => {
+                      setEditingTask(null);
+                      setShowTaskDialog(true);
+                    }}
+                  >
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Task
+                  </Button>
+                </RoleGuard>
               </div>
               
-              <div>
-                <h3 className="text-sm font-medium text-muted-foreground">Owners</h3>
-                <div className="mt-1 flex flex-wrap gap-2">
-                  {project.owners.map(owner => (
-                    <Badge key={owner.id} variant="secondary">
-                      {owner.name}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <h3 className="text-sm font-medium text-muted-foreground">Start Date</h3>
-                  <p className="mt-1">{format(new Date(project.startDate), "PPP")}</p>
-                </div>
-                <div>
-                  <h3 className="text-sm font-medium text-muted-foreground">End Date</h3>
-                  <p className="mt-1">{format(new Date(project.endDate), "PPP")}</p>
-                </div>
-              </div>
-            </Card>
-            
-            <div className="space-y-6">
-              <Card className="p-6">
-                <h3 className="text-sm font-medium text-muted-foreground mb-2">
-                  Project Information
-                </h3>
-                <p className="whitespace-pre-wrap">{project.info || "No information provided"}</p>
-              </Card>
-              
-              <Card className="p-6">
-                <h3 className="text-sm font-medium text-muted-foreground mb-2">
-                  Barriers / Challenges
-                </h3>
-                <p className="whitespace-pre-wrap">{project.barriers || "No barriers identified"}</p>
-              </Card>
-            </div>
-          </div>
-        )}
-        
-        
-        {/* Tasks section */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <h2 className="text-xl font-semibold">Tasks</h2>
-              <div className="flex gap-2">
-                {Object.entries(statusCounts).map(([status, count]) => (
-                  <Badge key={status} variant="outline">
-                    {status}: {count}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-            
-            <RoleGuard>
-              <Button
-                onClick={() => {
-                  setEditingTask(null);
+              <TaskTable
+                tasks={tasks}
+                onEdit={(task) => {
+                  setEditingTask(task);
                   setShowTaskDialog(true);
                 }}
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                Add Task
-              </Button>
-            </RoleGuard>
-          </div>
-          
-          <TaskTable
-            tasks={tasks}
-            onEdit={(task) => {
-              setEditingTask(task);
-              setShowTaskDialog(true);
-            }}
-            onDelete={(taskId) => deleteTaskMutation.mutate(taskId)}
-            onQuickUpdate={handleTaskQuickUpdate}
-            isEditor={canEdit}
-          />
-        </div>
+                onDelete={(taskId) => deleteTaskMutation.mutate(taskId)}
+                onQuickUpdate={handleTaskQuickUpdate}
+                isEditor={canEdit}
+              />
+            </TabsContent>
+          </Tabs>
+        )}
       </main>
       
       {/* Delete confirmation dialog */}
