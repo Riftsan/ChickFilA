@@ -1,0 +1,51 @@
+# Power Apps Source Code schema (v3.0) minimal skeleton
+# Paste into Code view (Source Code) to verify parsing before expanding.
+
+App:
+  Properties:
+    StartScreen: =ProjectsScreen
+
+Screens:
+  ProjectsScreen:
+    Properties:
+      OnVisible: =Set(varInit, true)
+    Children:
+      - Title:
+          Control: Label
+          Properties:
+            Text: ="Projects"
+            X: =20
+            Y: =20
+            Width: =300
+            Height: =40
+            FontWeight: =FontWeight.Bold
+      - NewButton:
+          Control: Button
+          Properties:
+            Text: ="New Project"
+            X: =20
+            Y: =70
+            OnSelect: =Notify("Clicked", NotificationType.Information)
+      - ProjectsGallery:
+          Control: Gallery
+          Variant: Vertical
+          Properties:
+            X: =20
+            Y: =120
+            Width: =640
+            Height: =400
+            Items: =Table({Title:"Example", Division:"Ops", Priority:"High"})
+            TemplateSize: =80
+          Children:
+            - ItemTitle:
+                Control: Label
+                Properties:
+                  Text: =ThisItem.Title
+                  X: =8
+                  Y: =8
+            - ItemSubtitle:
+                Control: Label
+                Properties:
+                  Text: =Concatenate(ThisItem.Division," • ",ThisItem.Priority)
+                  X: =8
+                  Y: =36

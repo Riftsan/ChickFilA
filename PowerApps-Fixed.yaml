@@ -1,0 +1,603 @@
+Screens:
+  ProjectsScreen:
+    Properties:
+      OnVisible: |-
+        =If(IsBlank(colPeople),
+            ClearCollect(colPeople, Table(
+              {Id:"u1", Name:"Alex Chen", Email:"alex@example.com"},
+              {Id:"u2", Name:"Riley Smith", Email:"riley@example.com"},
+              {Id:"u3", Name:"Jordan Lee", Email:"jordan@example.com"},
+              {Id:"u4", Name:"Sam Wilson", Email:"sam@example.com"}
+            ))
+          );
+          If(IsBlank(colProjects),
+            ClearCollect(colProjects, Table(
+              {Id:"p1", Title:"Project Orion", Division:"Operations", Priority:"High", 
+               Barriers:"Budget approval pending", Info:"Q1 strategic initiative",
+               StartDate: Date(2025,1,1), EndDate: Date(2025,2,15), LastUpdated: Today()},
+              {Id:"p2", Title:"Data Migration", Division:"IT", Priority:"Medium",
+               Barriers:"Legacy system dependencies", Info:"Phase 2 of modernization",
+               StartDate: Date(2025,3,1), EndDate: Date(2025,4,1), LastUpdated: Today()-1}
+            ))
+          );
+          If(IsBlank(colTasks),
+            ClearCollect(colTasks, Table(
+              {Id:"t1", ProjectId:"p1", Title:"Kickoff Meeting", Description:"Initial team alignment",
+               Status:"In Progress", OwnerId:"u1", Notes:"Stakeholders confirmed",
+               StartDate: Today(), EndDate: Today()+7, LastUpdated: Today()},
+              {Id:"t2", ProjectId:"p1", Title:"Requirements Gathering", Description:"Document all requirements",
+               Status:"Not Started", OwnerId:"u2", Notes:"",
+               StartDate: Today()+1, EndDate: Today()+14, LastUpdated: Today()}
+            ))
+          );
+          Set(varSearchText, "");
+          Set(varFilterPriority, "All");
+          Set(varFilterDivision, "All")
+    Children:
+      - HeaderBg:
+          Control: Rectangle
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =140
+            Fill: =RGBA(248,250,252,1)
+      - Title:
+          Control: Label
+          Properties:
+            Text: ="Projects & Tasks Tracker"
+            X: =20
+            Y: =20
+            Width: =400
+            Height: =40
+            Size: =20
+            FontWeight: =FontWeight.Bold
+      - SearchBox:
+          Control: TextInput
+          Properties:
+            X: =20
+            Y: =70
+            Width: =280
+            Height: =40
+            OnChange: =Set(varSearchText, Self.Text)
+      - PriorityFilter:
+          Control: Dropdown
+          Properties:
+            Items: =["All", "High", "Medium", "Low"]
+            X: =310
+            Y: =70
+            Width: =140
+            Height: =40
+            OnChange: =Set(varFilterPriority, Self.Selected.Value)
+      - DivisionFilter:
+          Control: Dropdown
+          Properties:
+            Items: =["All", "Operations", "IT", "HR", "Finance", "Marketing"]
+            
+            X: =460
+            Y: =70
+            Width: =140
+            Height: =40
+            OnChange: =Set(varFilterDivision, Self.Selected.Value)
+      - NewButton:
+          Control: Button
+          Properties:
+            Text: ="+ New Project"
+            X: =Parent.Width - 140
+            Y: =70
+            Width: =120
+            Height: =40
+            OnSelect: |-
+              =Set(varEditProject, Blank());
+              Set(varNewProjectStep, 1);
+              Navigate(NewProjectScreen, ScreenTransition.Cover)
+      - ProjectsGallery:
+          Control: Gallery
+          Variant: Vertical
+          Properties:
+            X: =20
+            Y: =150
+            Width: =Parent.Width - 40
+            Height: =Parent.Height - 160
+            Items: |-
+              =Filter(colProjects,
+                (IsBlank(varSearchText) Or varSearchText in Title Or varSearchText in Division) And
+                (varFilterPriority = "All" Or Priority = varFilterPriority) And
+                (varFilterDivision = "All" Or Division = varFilterDivision)
+              )
+            TemplateSize: =100
+            TemplatePadding: =8
+          Children:
+            - CardBg:
+                Control: Rectangle
+                Properties:
+                  X: =4
+                  Y: =4
+                  Width: =Parent.TemplateWidth - 8
+                  Height: =92
+                  Fill: =RGBA(255,255,255,1)
+            - ItemTitle:
+                Control: Label
+                Properties:
+                  Text: =ThisItem.Title
+                  X: =16
+                  Y: =12
+                  Width: =Parent.TemplateWidth - 140
+                  Height: =28
+                  Size: =16
+                  FontWeight: =FontWeight.Semibold
+            - ItemDivision:
+                Control: Label
+                Properties:
+                  Text: =ThisItem.Division
+                  X: =16
+                  Y: =42
+                  Width: =150
+                  Height: =20
+                  Size: =13
+                  Color: =RGBA(100,116,139,1)
+            - ItemPriority:
+                Control: Label
+                Properties:
+                  Text: =ThisItem.Priority
+                  X: =180
+                  Y: =42
+                  Width: =80
+                  Height: =20
+                  Size: =13
+                  Color: |-
+                    =Switch(ThisItem.Priority,
+                      "High", RGBA(220,38,38,1),
+                      "Medium", RGBA(251,146,60,1),
+                      "Low", RGBA(34,197,94,1),
+                      RGBA(100,116,139,1)
+                    )
+                  FontWeight: =FontWeight.Semibold
+            - ItemDates:
+                Control: Label
+                Properties:
+                  Text: =Concatenate(Text(ThisItem.StartDate,"mmm dd"), " - ", Text(ThisItem.EndDate,"mmm dd, yyyy"))
+                  X: =16
+                  Y: =66
+                  Width: =300
+                  Height: =20
+                  Size: =12
+                  Color: =RGBA(100,116,139,1)
+            - TaskCount:
+                Control: Label
+                Properties:
+                  Text: =Concatenate(Text(CountRows(Filter(colTasks, ProjectId = ThisItem.Id))), " tasks")
+                  X: =Parent.TemplateWidth - 140
+                  Y: =12
+                  Width: =60
+                  Height: =20
+                  Size: =12
+                  Color: =RGBA(100,116,139,1)
+            - ViewButton:
+                Control: Button
+                Properties:
+                  Text: ="View →"
+                  X: =Parent.TemplateWidth - 100
+                  Y: =35
+                  Width: =80
+                  Height: =30
+                  OnSelect: |-
+                    =Set(varCurrentProject, ThisItem);
+                    Navigate(ProjectDetailScreen, ScreenTransition.Cover)
+
+  ProjectDetailScreen:
+    Properties:
+      OnVisible: =Set(varTaskSearch, "")
+    Children:
+      - BackButton:
+          Control: Button
+          Properties:
+            Text: ="← Back"
+            X: =20
+            Y: =20
+            Width: =100
+            Height: =40
+            OnSelect: =Navigate(ProjectsScreen, ScreenTransition.None)
+      - ProjectTitle:
+          Control: Label
+          Properties:
+            Text: =If(!IsBlank(varCurrentProject), varCurrentProject.Title, "Project")
+            X: =140
+            Y: =20
+            Width: =400
+            Height: =40
+            Size: =20
+            FontWeight: =FontWeight.Bold
+      - EditProjectBtn:
+          Control: Button
+          Properties:
+            Text: ="Edit"
+            X: =Parent.Width - 240
+            Y: =20
+            Width: =80
+            Height: =40
+            OnSelect: |-
+              =Set(varEditProject, varCurrentProject);
+              Set(varNewProjectStep, 1);
+              Navigate(NewProjectScreen, ScreenTransition.Cover)
+      - DeleteProjectBtn:
+          Control: Button
+          Properties:
+            Text: ="Delete"
+            X: =Parent.Width - 150
+            Y: =20
+            Width: =80
+            Height: =40
+            OnSelect: |-
+              =Remove(colProjects, varCurrentProject);
+              RemoveIf(colTasks, ProjectId = varCurrentProject.Id);
+              Navigate(ProjectsScreen, ScreenTransition.None)
+      - InfoCard:
+          Control: Rectangle
+          Properties:
+            X: =20
+            Y: =80
+            Width: =Parent.Width - 40
+            Height: =120
+            Fill: =RGBA(248,250,252,1)
+      - DivisionLabelDetail:
+          Control: Label
+          Properties:
+            Text: ="Division:"
+            X: =40
+            Y: =90
+            Width: =80
+            Size: =13
+            Color: =RGBA(100,116,139,1)
+      - DivisionValue:
+          Control: Label
+          Properties:
+            Text: =If(!IsBlank(varCurrentProject), varCurrentProject.Division, "")
+            X: =130
+            Y: =90
+            Width: =150
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+      - PriorityLabelDetail:
+          Control: Label
+          Properties:
+            Text: ="Priority:"
+            X: =300
+            Y: =90
+            Width: =80
+            Size: =13
+            Color: =RGBA(100,116,139,1)
+      - PriorityValue:
+          Control: Label
+          Properties:
+            Text: =If(!IsBlank(varCurrentProject), varCurrentProject.Priority, "")
+            X: =380
+            Y: =90
+            Width: =100
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Color: |-
+              =Switch(varCurrentProject.Priority,
+                "High", RGBA(220,38,38,1),
+                "Medium", RGBA(251,146,60,1),
+                "Low", RGBA(34,197,94,1),
+                RGBA(100,116,139,1)
+              )
+      - DatesLabel:
+          Control: Label
+          Properties:
+            Text: ="Timeline:"
+            X: =40
+            Y: =120
+            Width: =80
+            Size: =13
+            Color: =RGBA(100,116,139,1)
+      - DatesValue:
+          Control: Label
+          Properties:
+            Text: |-
+              =If(!IsBlank(varCurrentProject),
+                Concatenate(Text(varCurrentProject.StartDate,"mmm dd, yyyy"), " - ", 
+                           Text(varCurrentProject.EndDate,"mmm dd, yyyy")), "")
+            X: =130
+            Y: =120
+            Width: =300
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+      - BarriersLabelDetail:
+          Control: Label
+          Properties:
+            Text: ="Barriers:"
+            X: =40
+            Y: =150
+            Width: =80
+            Size: =13
+            Color: =RGBA(100,116,139,1)
+      - BarriersValue:
+          Control: Label
+          Properties:
+            Text: =If(!IsBlank(varCurrentProject), varCurrentProject.Barriers, "")
+            X: =130
+            Y: =150
+            Width: =Parent.Width - 170
+            Height: =40
+            Size: =13
+      - TasksHeader:
+          Control: Label
+          Properties:
+            Text: ="Tasks"
+            X: =20
+            Y: =220
+            Width: =100
+            Height: =30
+            Size: =16
+            FontWeight: =FontWeight.Semibold
+      - TaskSearch:
+          Control: TextInput
+          Properties:
+            X: =20
+            Y: =260
+            Width: =300
+            Height: =40
+            OnChange: =Set(varTaskSearch, Self.Text)
+      - AddTaskBtn:
+          Control: Button
+          Properties:
+            Text: ="+ Add Task"
+            X: =Parent.Width - 140
+            Y: =260
+            Width: =120
+            Height: =40
+            OnSelect: |-
+              =Collect(colTasks, {
+                Id: Concatenate("t", Text(CountRows(colTasks) + 1)),
+                ProjectId: varCurrentProject.Id,
+                Title: "New Task",
+                Description: "",
+                Status: "Not Started",
+                OwnerId: "u1",
+                StartDate: Today(),
+                EndDate: Today() + 7,
+                Notes: "",
+                LastUpdated: Today()
+              })
+      - TasksGallery:
+          Control: Gallery
+          Variant: Vertical
+          Properties:
+            X: =20
+            Y: =310
+            Width: =Parent.Width - 40
+            Height: =Parent.Height - 320
+            Items: |-
+              =Filter(
+                Filter(colTasks, ProjectId = varCurrentProject.Id),
+                IsBlank(varTaskSearch) Or varTaskSearch in Title Or varTaskSearch in Description
+              )
+            TemplateSize: =80
+            TemplatePadding: =4
+          Children:
+            - TaskCardBg:
+                Control: Rectangle
+                Properties:
+                  X: =2
+                  Y: =2
+                  Width: =Parent.TemplateWidth - 4
+                  Height: =76
+                  Fill: =RGBA(255,255,255,1)
+            - TaskTitle:
+                Control: Label
+                Properties:
+                  Text: =ThisItem.Title
+                  X: =12
+                  Y: =8
+                  Width: =Parent.TemplateWidth - 180
+                  Height: =24
+                  Size: =14
+                  FontWeight: =FontWeight.Semibold
+            - TaskStatus:
+                Control: Label
+                Properties:
+                  Text: =ThisItem.Status
+                  X: =12
+                  Y: =34
+                  Width: =120
+                  Height: =20
+                  Size: =12
+                  Color: |-
+                    =Switch(ThisItem.Status,
+                      "Completed", RGBA(34,197,94,1),
+                      "In Progress", RGBA(99,102,241,1),
+                      "Blocked", RGBA(220,38,38,1),
+                      RGBA(100,116,139,1)
+                    )
+                  FontWeight: =FontWeight.Semibold
+            - TaskOwner:
+                Control: Label
+                Properties:
+                  Text: =LookUp(colPeople, Id = ThisItem.OwnerId).Name
+                  X: =140
+                  Y: =34
+                  Width: =150
+                  Height: =20
+                  Size: =12
+                  Color: =RGBA(100,116,139,1)
+            - TaskDates:
+                Control: Label
+                Properties:
+                  Text: =Concatenate(Text(ThisItem.StartDate,"mm/dd"), " - ", Text(ThisItem.EndDate,"mm/dd"))
+                  X: =12
+                  Y: =54
+                  Width: =200
+                  Height: =18
+                  Size: =11
+                  Color: =RGBA(100,116,139,1)
+            - DeleteTaskBtn:
+                Control: Button
+                Properties:
+                  Text: ="Delete"
+                  X: =Parent.TemplateWidth - 80
+                  Y: =25
+                  Width: =60
+                  Height: =26
+                  OnSelect: =Remove(colTasks, ThisItem)
+
+  NewProjectScreen:
+    Properties: {}
+    Children:
+      - Header:
+          Control: Label
+          Properties:
+            Text: =If(!IsBlank(varEditProject), "Edit Project", "New Project")
+            X: =20
+            Y: =20
+            Width: =400
+            Height: =40
+            Size: =20
+            FontWeight: =FontWeight.Bold
+      - TitleLabel:
+          Control: Label
+          Properties:
+            Text: ="Project Title *"
+            X: =20
+            Y: =90
+            Size: =13
+      - TitleInput:
+          Control: TextInput
+          Properties:
+            X: =20
+            Y: =115
+            Width: =Parent.Width - 40
+            Height: =40
+      - DivisionLabel:
+          Control: Label
+          Properties:
+            Text: ="Division *"
+            X: =20
+            Y: =170
+            Size: =13
+      - DivisionDropdown:
+          Control: Dropdown
+          Properties:
+            Items: =["Operations", "IT", "HR", "Finance", "Marketing"]
+            
+            X: =20
+            Y: =195
+            Width: =280
+            Height: =40
+      - PriorityLabel:
+          Control: Label
+          Properties:
+            Text: ="Priority *"
+            X: =320
+            Y: =170
+            Size: =13
+      - PriorityDropdown:
+          Control: Dropdown
+          Properties:
+            Items: =["Low", "Medium", "High"]
+            
+            X: =320
+            Y: =195
+            Width: =280
+            Height: =40
+      - StartLabel:
+          Control: Label
+          Properties:
+            Text: ="Start Date *"
+            X: =20
+            Y: =250
+            Size: =13
+      - StartDate:
+          Control: DatePicker
+          Properties:
+            SelectedDate: =If(!IsBlank(varEditProject), varEditProject.StartDate, Today())
+            X: =20
+            Y: =275
+            Width: =280
+      - EndLabel:
+          Control: Label
+          Properties:
+            Text: ="End Date *"
+            X: =320
+            Y: =250
+            Size: =13
+      - EndDate:
+          Control: DatePicker
+          Properties:
+            SelectedDate: =If(!IsBlank(varEditProject), varEditProject.EndDate, Today() + 30)
+            X: =320
+            Y: =275
+            Width: =280
+      - InfoLabel:
+          Control: Label
+          Properties:
+            Text: ="Project Information"
+            X: =20
+            Y: =330
+            Size: =13
+      - InfoInput:
+          Control: TextInput
+          Properties:
+            Mode: =TextMode.MultiLine
+            X: =20
+            Y: =355
+            Width: =Parent.Width - 40
+            Height: =60
+      - BarriersLabel:
+          Control: Label
+          Properties:
+            Text: ="Barriers / Risks"
+            X: =20
+            Y: =430
+            Size: =13
+      - BarriersInput:
+          Control: TextInput
+          Properties:
+            Mode: =TextMode.MultiLine
+            X: =20
+            Y: =455
+            Width: =Parent.Width - 40
+            Height: =60
+      - CancelBtn:
+          Control: Button
+          Properties:
+            Text: ="Cancel"
+            X: =20
+            Y: =Parent.Height - 60
+            Width: =100
+            Height: =40
+            OnSelect: =Navigate(If(!IsBlank(varEditProject), ProjectDetailScreen, ProjectsScreen), ScreenTransition.None)
+      - SaveBtn:
+          Control: Button
+          Properties:
+            Text: =If(!IsBlank(varEditProject), "Update", "Create")
+            X: =Parent.Width - 140
+            Y: =Parent.Height - 60
+            Width: =120
+            Height: =40
+            OnSelect: |-
+              =If(IsBlank(varEditProject),
+                Collect(colProjects, {
+                  Id: Concatenate("p", Text(CountRows(colProjects) + 1)),
+                  Title: TitleInput.Text,
+                  Division: DivisionDropdown.Selected.Value,
+                  Priority: PriorityDropdown.Selected.Value,
+                  StartDate: StartDate.SelectedDate,
+                  EndDate: EndDate.SelectedDate,
+                  Info: InfoInput.Text,
+                  Barriers: BarriersInput.Text,
+                  LastUpdated: Today()
+                }),
+                UpdateIf(colProjects, Id = varEditProject.Id, {
+                  Title: TitleInput.Text,
+                  Division: DivisionDropdown.Selected.Value,
+                  Priority: PriorityDropdown.Selected.Value,
+                  StartDate: StartDate.SelectedDate,
+                  EndDate: EndDate.SelectedDate,
+                  Info: InfoInput.Text,
+                  Barriers: BarriersInput.Text,
+                  LastUpdated: Today()
+                })
+              );
+              Navigate(If(!IsBlank(varEditProject), ProjectDetailScreen, ProjectsScreen), ScreenTransition.Cover)

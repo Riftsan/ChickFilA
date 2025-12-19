@@ -1,0 +1,913 @@
+# Project & Task Tracker - Power Apps YAML
+# This YAML file represents the complete Power Apps structure for the project management system
+
+App As CanvasApp:
+    Theme: =ColorFade(RGBA(43, 90, 160, 1), 0%)  # Air Force Blue theme
+    OnStart: |
+        =// Initialize collections and variables
+        ClearCollect(colProjects, []);
+        ClearCollect(colTasks, []);
+        ClearCollect(colPeople, []);
+        Set(varCurrentUser, {email: User().Email, role: "Editor"});
+        Set(varSelectedProject, Blank());
+        Set(varSelectedTask, Blank());
+        
+    # ===============================
+    # MAIN SCREEN - PROJECTS LIST
+    # ===============================
+    ProjectsScreen As Screen:
+        Fill: =RGBA(250, 250, 250, 1)
+        OnVisible: |
+            =// Refresh projects data
+            ClearCollect(colProjects, 
+                SharePointIntegration.GetListItems("Projects")
+            );
+            
+        # Header Section
+        HeaderContainer As Container:
+            Height: =80
+            Width: =Parent.Width
+            Fill: =RGBA(255, 255, 255, 1)
+            
+            AppTitle As Label:
+                Text: ="Project & Task Tracker"
+                Font: =Font.Bold
+                Size: =24
+                Color: =RGBA(31, 41, 55, 1)
+                X: =40
+                Y: =20
+                
+            UserInfo As Label:
+                Text: =varCurrentUser.email & " | " & varCurrentUser.role
+                Size: =14
+                Color: =RGBA(107, 114, 128, 1)
+                X: =Parent.Width - 300
+                Y: =30
+                
+            NewProjectButton As Button:
+                Text: ="New Project"
+                Visible: =varCurrentUser.role = "Editor"
+                OnSelect: =Navigate(NewProjectScreen)
+                Fill: =RGBA(43, 90, 160, 1)
+                Color: =RGBA(255, 255, 255, 1)
+                X: =Parent.Width - 150
+                Y: =25
+                Width: =120
+                Height: =40
+                
+        # Search and Filter Section
+        SearchContainer As Container:
+            Y: =HeaderContainer.Height
+            Height: =60
+            Width: =Parent.Width
+            Fill: =RGBA(255, 255, 255, 1)
+            
+            SearchInput As TextInput:
+                Default: =""
+                HintText: ="Search projects..."
+                X: =40
+                Y: =10
+                Width: =300
+                Height: =40
+                BorderColor: =RGBA(229, 231, 235, 1)
+                OnChange: =Set(varSearchTerm, Self.Text)
+                
+            PriorityFilter As Dropdown:
+                Items: =["All", "Low", "Medium", "High"]
+                Default: ="All"
+                X: =360
+                Y: =10
+                Width: =150
+                Height: =40
+                OnChange: =Set(varPriorityFilter, Self.Selected.Value)
+                
+            DivisionFilter As TextInput:
+                Default: =""
+                HintText: ="Filter by division..."
+                X: =530
+                Y: =10
+                Width: =200
+                Height: =40
+                BorderColor: =RGBA(229, 231, 235, 1)
+                OnChange: =Set(varDivisionFilter, Self.Text)
+                
+        # Projects Gallery
+        ProjectsGallery As Gallery.BrowseGallery1:
+            Y: =SearchContainer.Y + SearchContainer.Height
+            Height: =Parent.Height - Self.Y
+            Width: =Parent.Width
+            Items: |
+                =Filter(
+                    colProjects,
+                    (IsBlank(varSearchTerm) Or 
+                     varSearchTerm in Title Or 
+                     varSearchTerm in Division) And
+                    (varPriorityFilter = "All" Or Priority = varPriorityFilter) And
+                    (IsBlank(varDivisionFilter) Or varDivisionFilter in Division)
+                )
+            TemplateSize: =120
+            TemplatePadding: =10
+            
+            # Project Card Template
+            ProjectCard As Container:
+                Fill: =RGBA(255, 255, 255, 1)
+                BorderColor: =RGBA(229, 231, 235, 1)
+                BorderThickness: =1
+                
+                ProjectTitle As Label:
+                    Text: =ThisItem.Title
+                    Font: =Font.Semibold
+                    Size: =16
+                    X: =20
+                    Y: =15
+                    Color: =RGBA(31, 41, 55, 1)
+                    OnSelect: |
+                        =Set(varSelectedProject, ThisItem);
+                        Navigate(ProjectDetailScreen)
+                        
+                PriorityBadge As Label:
+                    Text: =ThisItem.Priority
+                    Fill: |
+                        =Switch(ThisItem.Priority,
+                            "High", RGBA(239, 68, 68, 0.1),
+                            "Medium", RGBA(245, 158, 11, 0.1),
+                            "Low", RGBA(34, 197, 94, 0.1)
+                        )
+                    Color: |
+                        =Switch(ThisItem.Priority,
+                            "High", RGBA(239, 68, 68, 1),
+                            "Medium", RGBA(245, 158, 11, 1),
+                            "Low", RGBA(34, 197, 94, 1)
+                        )
+                    X: =Parent.Width - 100
+                    Y: =15
+                    Width: =80
+                    Height: =30
+                    Align: =Align.Center
+                    
+                DivisionLabel As Label:
+                    Text: =ThisItem.Division
+                    Size: =14
+                    Color: =RGBA(107, 114, 128, 1)
+                    X: =20
+                    Y: =50
+                    
+                DateRange As Label:
+                    Text: =Text(ThisItem.StartDate, "MM/dd/yyyy") & " - " & Text(ThisItem.EndDate, "MM/dd/yyyy")
+                    Size: =12
+                    Color: =RGBA(156, 163, 175, 1)
+                    X: =20
+                    Y: =75
+                    
+                TaskCount As Label:
+                    Text: =ThisItem.CompletedTaskCount & "/" & ThisItem.TaskCount & " tasks"
+                    Size: =12
+                    Color: =RGBA(107, 114, 128, 1)
+                    X: =Parent.Width - 120
+                    Y: =75
+                    
+        # Empty State
+        EmptyState As Container:
+            Visible: =CountRows(ProjectsGallery.AllItems) = 0
+            Width: =Parent.Width
+            Height: =400
+            Y: =Parent.Height / 2 - 200
+            
+            EmptyIcon As Icon.FolderOpen:
+                Width: =60
+                Height: =60
+                Color: =RGBA(156, 163, 175, 1)
+                X: =Parent.Width / 2 - 30
+                Y: =100
+                
+            EmptyTitle As Label:
+                Text: |
+                    =If(IsBlank(varSearchTerm) And varPriorityFilter = "All" And IsBlank(varDivisionFilter),
+                        "No projects yet",
+                        "No results found"
+                    )
+                Font: =Font.Semibold
+                Size: =18
+                X: =0
+                Y: =180
+                Width: =Parent.Width
+                Align: =Align.Center
+                
+            EmptyDescription As Label:
+                Text: |
+                    =If(IsBlank(varSearchTerm) And varPriorityFilter = "All" And IsBlank(varDivisionFilter),
+                        "Get started by creating your first project",
+                        "Try adjusting your search or filter criteria"
+                    )
+                Size: =14
+                Color: =RGBA(107, 114, 128, 1)
+                X: =0
+                Y: =210
+                Width: =Parent.Width
+                Align: =Align.Center
+                
+    # ===============================
+    # PROJECT DETAIL SCREEN
+    # ===============================
+    ProjectDetailScreen As Screen:
+        Fill: =RGBA(250, 250, 250, 1)
+        OnVisible: |
+            =// Load project tasks
+            ClearCollect(colCurrentTasks, 
+                Filter(colTasks, ProjectId = varSelectedProject.Id)
+            );
+            Set(varIsEditing, false);
+            
+        # Back Button
+        BackButton As Icon.ChevronLeft:
+            OnSelect: =Back()
+            X: =20
+            Y: =20
+            Width: =30
+            Height: =30
+            Color: =RGBA(107, 114, 128, 1)
+            
+        # Project Header
+        ProjectHeader As Container:
+            Y: =60
+            Height: =200
+            Width: =Parent.Width
+            Fill: =RGBA(255, 255, 255, 1)
+            
+            ProjectTitleLabel As Label:
+                Text: =varSelectedProject.Title
+                Font: =Font.Bold
+                Size: =28
+                X: =40
+                Y: =20
+                Color: =RGBA(31, 41, 55, 1)
+                Visible: =!varIsEditing
+                
+            ProjectTitleInput As TextInput:
+                Default: =varSelectedProject.Title
+                X: =40
+                Y: =20
+                Width: =400
+                Height: =40
+                Visible: =varIsEditing
+                OnChange: =Set(varEditedProject, Patch(varEditedProject, {Title: Self.Text}))
+                
+            EditButton As Button:
+                Text: =If(varIsEditing, "Save", "Edit")
+                Visible: =varCurrentUser.role = "Editor"
+                OnSelect: |
+                    =If(varIsEditing,
+                        // Save changes
+                        Patch(colProjects, varSelectedProject, varEditedProject);
+                        Set(varSelectedProject, varEditedProject);
+                        Set(varIsEditing, false);
+                        Notify("Project updated successfully", NotificationType.Success),
+                        // Start editing
+                        Set(varEditedProject, varSelectedProject);
+                        Set(varIsEditing, true)
+                    )
+                Fill: =RGBA(43, 90, 160, 1)
+                Color: =RGBA(255, 255, 255, 1)
+                X: =Parent.Width - 200
+                Y: =20
+                Width: =80
+                Height: =40
+                
+            DeleteButton As Button:
+                Text: ="Delete"
+                Visible: =varCurrentUser.role = "Editor" And !varIsEditing
+                OnSelect: |
+                    =Set(varShowDeleteConfirm, true)
+                Fill: =RGBA(239, 68, 68, 1)
+                Color: =RGBA(255, 255, 255, 1)
+                X: =Parent.Width - 100
+                Y: =20
+                Width: =80
+                Height: =40
+                
+            # Project Details Grid
+            DetailsGrid As Container:
+                Y: =80
+                Height: =100
+                Width: =Parent.Width
+                
+                DivisionLabel As Label:
+                    Text: ="Division: " & varSelectedProject.Division
+                    X: =40
+                    Y: =0
+                    Size: =14
+                    
+                PriorityLabel As Label:
+                    Text: ="Priority: " & varSelectedProject.Priority
+                    X: =40
+                    Y: =25
+                    Size: =14
+                    
+                DateRangeLabel As Label:
+                    Text: ="Duration: " & Text(varSelectedProject.StartDate, "MM/dd/yyyy") & " - " & Text(varSelectedProject.EndDate, "MM/dd/yyyy")
+                    X: =40
+                    Y: =50
+                    Size: =14
+                    
+                BarriersLabel As Label:
+                    Text: ="Barriers: " & varSelectedProject.Barriers
+                    X: =40
+                    Y: =75
+                    Size: =14
+                    
+        # Tasks Section
+        TasksSection As Container:
+            Y: =ProjectHeader.Y + ProjectHeader.Height + 20
+            Height: =Parent.Height - Self.Y - 20
+            Width: =Parent.Width
+            
+            TasksHeader As Container:
+                Height: =60
+                Width: =Parent.Width
+                Fill: =RGBA(255, 255, 255, 1)
+                
+                TasksTitle As Label:
+                    Text: ="Tasks (" & CountRows(colCurrentTasks) & ")"
+                    Font: =Font.Semibold
+                    Size: =20
+                    X: =40
+                    Y: =15
+                    
+                AddTaskButton As Button:
+                    Text: ="Add Task"
+                    Visible: =varCurrentUser.role = "Editor"
+                    OnSelect: |
+                        =Set(varSelectedTask, Blank());
+                        Set(varShowTaskForm, true)
+                    Fill: =RGBA(43, 90, 160, 1)
+                    Color: =RGBA(255, 255, 255, 1)
+                    X: =Parent.Width - 140
+                    Y: =10
+                    Width: =100
+                    Height: =40
+                    
+            # Tasks Table
+            TasksTable As Gallery.BrowseGallery1:
+                Y: =TasksHeader.Height
+                Height: =Parent.Height - Self.Y
+                Width: =Parent.Width
+                Items: =colCurrentTasks
+                TemplateSize: =80
+                TemplatePadding: =5
+                
+                TaskRow As Container:
+                    Fill: =RGBA(255, 255, 255, 1)
+                    BorderColor: =RGBA(229, 231, 235, 1)
+                    BorderThickness: =1
+                    
+                    TaskTitle As Label:
+                        Text: =ThisItem.Title
+                        Font: =Font.Semibold
+                        Size: =14
+                        X: =20
+                        Y: =10
+                        Width: =300
+                        
+                    StatusBadge As Label:
+                        Text: =ThisItem.Status
+                        Fill: |
+                            =Switch(ThisItem.Status,
+                                "Completed", RGBA(34, 197, 94, 0.1),
+                                "In Progress", RGBA(59, 130, 246, 0.1),
+                                "Blocked", RGBA(239, 68, 68, 0.1),
+                                "Not Started", RGBA(156, 163, 175, 0.1)
+                            )
+                        Color: |
+                            =Switch(ThisItem.Status,
+                                "Completed", RGBA(34, 197, 94, 1),
+                                "In Progress", RGBA(59, 130, 246, 1),
+                                "Blocked", RGBA(239, 68, 68, 1),
+                                "Not Started", RGBA(107, 114, 128, 1)
+                            )
+                        X: =340
+                        Y: =10
+                        Width: =100
+                        Height: =25
+                        Align: =Align.Center
+                        
+                    OwnerLabel As Label:
+                        Text: =ThisItem.Owner.Name
+                        Size: =12
+                        Color: =RGBA(107, 114, 128, 1)
+                        X: =20
+                        Y: =40
+                        
+                    DatesLabel As Label:
+                        Text: =Text(ThisItem.StartDate, "MM/dd") & " - " & Text(ThisItem.EndDate, "MM/dd")
+                        Size: =12
+                        Color: =RGBA(156, 163, 175, 1)
+                        X: =200
+                        Y: =40
+                        
+                    EditTaskIcon As Icon.Edit:
+                        Visible: =varCurrentUser.role = "Editor"
+                        OnSelect: |
+                            =Set(varSelectedTask, ThisItem);
+                            Set(varShowTaskForm, true)
+                        X: =Parent.Width - 80
+                        Y: =25
+                        Width: =20
+                        Height: =20
+                        Color: =RGBA(107, 114, 128, 1)
+                        
+                    DeleteTaskIcon As Icon.Trash:
+                        Visible: =varCurrentUser.role = "Editor"
+                        OnSelect: |
+                            =Remove(colCurrentTasks, ThisItem);
+                            Notify("Task deleted", NotificationType.Information)
+                        X: =Parent.Width - 40
+                        Y: =25
+                        Width: =20
+                        Height: =20
+                        Color: =RGBA(239, 68, 68, 1)
+                        
+            # Empty Tasks State
+            EmptyTasksState As Container:
+                Visible: =CountRows(TasksTable.AllItems) = 0
+                Width: =Parent.Width
+                Height: =300
+                Y: =TasksHeader.Height + 50
+                
+                EmptyTasksIcon As Icon.FileX2:
+                    Width: =50
+                    Height: =50
+                    Color: =RGBA(156, 163, 175, 1)
+                    X: =Parent.Width / 2 - 25
+                    Y: =50
+                    
+                EmptyTasksText As Label:
+                    Text: ="No tasks yet"
+                    Font: =Font.Semibold
+                    Size: =16
+                    X: =0
+                    Y: =120
+                    Width: =Parent.Width
+                    Align: =Align.Center
+                    
+                EmptyTasksDescription As Label:
+                    Text: ="Add tasks to track work items for this project"
+                    Size: =14
+                    Color: =RGBA(107, 114, 128, 1)
+                    X: =0
+                    Y: =150
+                    Width: =Parent.Width
+                    Align: =Align.Center
+                    
+    # ===============================
+    # NEW PROJECT WIZARD SCREEN
+    # ===============================
+    NewProjectScreen As Screen:
+        Fill: =RGBA(250, 250, 250, 1)
+        OnVisible: |
+            =// Initialize new project
+            Set(varNewProject, {
+                Title: "",
+                Division: "",
+                Priority: "Medium",
+                StartDate: Today(),
+                EndDate: DateAdd(Today(), 30, Days),
+                Owners: [],
+                Barriers: "",
+                Info: ""
+            });
+            Set(varWizardStep, 1);
+            ClearCollect(colNewTasks, []);
+            
+        # Wizard Header
+        WizardHeader As Container:
+            Height: =100
+            Width: =Parent.Width
+            Fill: =RGBA(255, 255, 255, 1)
+            
+            WizardTitle As Label:
+                Text: ="Create New Project"
+                Font: =Font.Bold
+                Size: =24
+                X: =40
+                Y: =20
+                
+            StepIndicator As Container:
+                Y: =60
+                Height: =40
+                Width: =Parent.Width
+                
+                Step1 As Label:
+                    Text: ="1. Project Details"
+                    Font: =If(varWizardStep = 1, Font.Bold, Font.Regular)
+                    Color: =If(varWizardStep >= 1, RGBA(43, 90, 160, 1), RGBA(156, 163, 175, 1))
+                    X: =Parent.Width / 2 - 150
+                    Y: =0
+                    
+                Step2 As Label:
+                    Text: ="2. Tasks (Optional)"
+                    Font: =If(varWizardStep = 2, Font.Bold, Font.Regular)
+                    Color: =If(varWizardStep >= 2, RGBA(43, 90, 160, 1), RGBA(156, 163, 175, 1))
+                    X: =Parent.Width / 2 + 20
+                    Y: =0
+                    
+        # Step 1: Project Details
+        ProjectDetailsForm As Container:
+            Visible: =varWizardStep = 1
+            Y: =WizardHeader.Height
+            Height: =Parent.Height - Self.Y - 100
+            Width: =Parent.Width
+            
+            ScrollableForm As Container:
+                Width: =600
+                X: =Parent.Width / 2 - 300
+                Y: =20
+                
+                TitleInput As TextInput:
+                    Default: =""
+                    HintText: ="Project Title"
+                    X: =0
+                    Y: =0
+                    Width: =Parent.Width
+                    Height: =40
+                    BorderColor: =RGBA(229, 231, 235, 1)
+                    OnChange: =Set(varNewProject, Patch(varNewProject, {Title: Self.Text}))
+                    
+                DivisionInput As TextInput:
+                    Default: =""
+                    HintText: ="Division"
+                    X: =0
+                    Y: =60
+                    Width: =Parent.Width
+                    Height: =40
+                    BorderColor: =RGBA(229, 231, 235, 1)
+                    OnChange: =Set(varNewProject, Patch(varNewProject, {Division: Self.Text}))
+                    
+                PriorityDropdown As Dropdown:
+                    Items: =["Low", "Medium", "High"]
+                    Default: ="Medium"
+                    X: =0
+                    Y: =120
+                    Width: =Parent.Width
+                    Height: =40
+                    OnChange: =Set(varNewProject, Patch(varNewProject, {Priority: Self.Selected.Value}))
+                    
+                StartDatePicker As DatePicker:
+                    DefaultDate: =Today()
+                    X: =0
+                    Y: =180
+                    Width: =Parent.Width / 2 - 10
+                    Height: =40
+                    OnSelect: =Set(varNewProject, Patch(varNewProject, {StartDate: Self.SelectedDate}))
+                    
+                EndDatePicker As DatePicker:
+                    DefaultDate: =DateAdd(Today(), 30, Days)
+                    X: =Parent.Width / 2 + 10
+                    Y: =180
+                    Width: =Parent.Width / 2 - 10
+                    Height: =40
+                    OnSelect: =Set(varNewProject, Patch(varNewProject, {EndDate: Self.SelectedDate}))
+                    
+                OwnersComboBox As ComboBox:
+                    Items: =colPeople
+                    DisplayFields: =["Name"]
+                    SearchFields: =["Name", "Email"]
+                    IsSearchable: =true
+                    SelectMultiple: =true
+                    X: =0
+                    Y: =240
+                    Width: =Parent.Width
+                    Height: =40
+                    OnChange: =Set(varNewProject, Patch(varNewProject, {Owners: Self.SelectedItems}))
+                    
+                BarriersInput As TextInput:
+                    Mode: =TextMode.MultiLine
+                    Default: =""
+                    HintText: ="Project Barriers"
+                    X: =0
+                    Y: =300
+                    Width: =Parent.Width
+                    Height: =80
+                    BorderColor: =RGBA(229, 231, 235, 1)
+                    OnChange: =Set(varNewProject, Patch(varNewProject, {Barriers: Self.Text}))
+                    
+                InfoInput As TextInput:
+                    Mode: =TextMode.MultiLine
+                    Default: =""
+                    HintText: ="Additional Information"
+                    X: =0
+                    Y: =400
+                    Width: =Parent.Width
+                    Height: =80
+                    BorderColor: =RGBA(229, 231, 235, 1)
+                    OnChange: =Set(varNewProject, Patch(varNewProject, {Info: Self.Text}))
+                    
+        # Step 2: Tasks
+        TasksForm As Container:
+            Visible: =varWizardStep = 2
+            Y: =WizardHeader.Height
+            Height: =Parent.Height - Self.Y - 100
+            Width: =Parent.Width
+            
+            TasksList As Gallery:
+                Y: =60
+                Height: =Parent.Height - 120
+                Width: =600
+                X: =Parent.Width / 2 - 300
+                Items: =colNewTasks
+                TemplateSize: =60
+                
+                TaskItem As Container:
+                    TaskNameLabel As Label:
+                        Text: =ThisItem.Title
+                        X: =10
+                        Y: =10
+                        
+                    TaskStatusLabel As Label:
+                        Text: =ThisItem.Status
+                        X: =10
+                        Y: =30
+                        Size: =12
+                        Color: =RGBA(107, 114, 128, 1)
+                        
+                    RemoveTaskButton As Icon.X:
+                        OnSelect: =Remove(colNewTasks, ThisItem)
+                        X: =Parent.Width - 30
+                        Y: =15
+                        Width: =20
+                        Height: =20
+                        Color: =RGBA(239, 68, 68, 1)
+                        
+            AddTaskSection As Container:
+                Y: =20
+                Height: =40
+                Width: =600
+                X: =Parent.Width / 2 - 300
+                
+                AddTaskButton As Button:
+                    Text: ="Add Task"
+                    OnSelect: =Set(varShowNewTaskDialog, true)
+                    Fill: =RGBA(43, 90, 160, 1)
+                    Color: =RGBA(255, 255, 255, 1)
+                    X: =0
+                    Y: =0
+                    Width: =100
+                    Height: =40
+                    
+        # Navigation Buttons
+        NavigationButtons As Container:
+            Y: =Parent.Height - 80
+            Height: =60
+            Width: =Parent.Width
+            Fill: =RGBA(255, 255, 255, 1)
+            
+            CancelButton As Button:
+                Text: ="Cancel"
+                OnSelect: =Back()
+                Fill: =RGBA(255, 255, 255, 1)
+                Color: =RGBA(107, 114, 128, 1)
+                BorderColor: =RGBA(229, 231, 235, 1)
+                BorderThickness: =1
+                X: =Parent.Width / 2 - 220
+                Y: =10
+                Width: =100
+                Height: =40
+                
+            BackButton As Button:
+                Text: ="Back"
+                Visible: =varWizardStep = 2
+                OnSelect: =Set(varWizardStep, 1)
+                Fill: =RGBA(255, 255, 255, 1)
+                Color: =RGBA(107, 114, 128, 1)
+                BorderColor: =RGBA(229, 231, 235, 1)
+                BorderThickness: =1
+                X: =Parent.Width / 2 - 100
+                Y: =10
+                Width: =100
+                Height: =40
+                
+            NextButton As Button:
+                Text: =If(varWizardStep = 1, "Next", "Create Project")
+                OnSelect: |
+                    =If(varWizardStep = 1,
+                        // Validate and move to step 2
+                        If(
+                            !IsBlank(varNewProject.Title) And 
+                            !IsBlank(varNewProject.Division),
+                            Set(varWizardStep, 2),
+                            Notify("Please fill in all required fields", NotificationType.Error)
+                        ),
+                        // Create project
+                        // Add project to collection
+                        Collect(colProjects, varNewProject);
+                        // Add tasks if any
+                        ForAll(colNewTasks, 
+                            Collect(colTasks, 
+                                Patch(ThisRecord, {ProjectId: Last(colProjects).Id})
+                            )
+                        );
+                        Notify("Project created successfully", NotificationType.Success);
+                        Back()
+                    )
+                Fill: =RGBA(43, 90, 160, 1)
+                Color: =RGBA(255, 255, 255, 1)
+                X: =Parent.Width / 2 + 20
+                Y: =10
+                Width: =150
+                Height: =40
+                
+    # ===============================
+    # TASK FORM DIALOG (Overlay)
+    # ===============================
+    TaskFormDialog As Container:
+        Visible: =varShowTaskForm
+        Fill: =RGBA(0, 0, 0, 0.5)
+        Width: =App.Width
+        Height: =App.Height
+        
+        FormContainer As Container:
+            Width: =500
+            Height: =600
+            X: =Parent.Width / 2 - 250
+            Y: =Parent.Height / 2 - 300
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderRadius: =8
+            
+            FormTitle As Label:
+                Text: =If(IsBlank(varSelectedTask), "New Task", "Edit Task")
+                Font: =Font.Bold
+                Size: =20
+                X: =20
+                Y: =20
+                
+            CloseButton As Icon.X:
+                OnSelect: =Set(varShowTaskForm, false)
+                X: =Parent.Width - 40
+                Y: =20
+                Width: =20
+                Height: =20
+                
+            TaskTitleInput As TextInput:
+                Default: =If(!IsBlank(varSelectedTask), varSelectedTask.Title, "")
+                HintText: ="Task Title"
+                X: =20
+                Y: =70
+                Width: =Parent.Width - 40
+                Height: =40
+                
+            TaskDescriptionInput As TextInput:
+                Mode: =TextMode.MultiLine
+                Default: =If(!IsBlank(varSelectedTask), varSelectedTask.Description, "")
+                HintText: ="Description"
+                X: =20
+                Y: =130
+                Width: =Parent.Width - 40
+                Height: =100
+                
+            TaskStatusDropdown As Dropdown:
+                Items: =["Not Started", "In Progress", "Blocked", "Completed"]
+                Default: =If(!IsBlank(varSelectedTask), varSelectedTask.Status, "Not Started")
+                X: =20
+                Y: =250
+                Width: =Parent.Width - 40
+                Height: =40
+                
+            TaskOwnerComboBox As ComboBox:
+                Items: =colPeople
+                DisplayFields: =["Name"]
+                SearchFields: =["Name", "Email"]
+                DefaultSelectedItems: =If(!IsBlank(varSelectedTask), [varSelectedTask.Owner], [])
+                X: =20
+                Y: =310
+                Width: =Parent.Width - 40
+                Height: =40
+                
+            TaskStartDate As DatePicker:
+                DefaultDate: =If(!IsBlank(varSelectedTask), varSelectedTask.StartDate, Today())
+                X: =20
+                Y: =370
+                Width: =(Parent.Width - 60) / 2
+                Height: =40
+                
+            TaskEndDate As DatePicker:
+                DefaultDate: =If(!IsBlank(varSelectedTask), varSelectedTask.EndDate, DateAdd(Today(), 7, Days))
+                X: =Parent.Width / 2 + 10
+                Y: =370
+                Width: =(Parent.Width - 60) / 2
+                Height: =40
+                
+            TaskNotesInput As TextInput:
+                Mode: =TextMode.MultiLine
+                Default: =If(!IsBlank(varSelectedTask), varSelectedTask.Notes, "")
+                HintText: ="Notes"
+                X: =20
+                Y: =430
+                Width: =Parent.Width - 40
+                Height: =80
+                
+            SaveTaskButton As Button:
+                Text: ="Save"
+                OnSelect: |
+                    =// Create or update task
+                    If(IsBlank(varSelectedTask),
+                        // Create new task
+                        Collect(colCurrentTasks, {
+                            Title: TaskTitleInput.Text,
+                            Description: TaskDescriptionInput.Text,
+                            Status: TaskStatusDropdown.Selected.Value,
+                            Owner: TaskOwnerComboBox.Selected,
+                            StartDate: TaskStartDate.SelectedDate,
+                            EndDate: TaskEndDate.SelectedDate,
+                            Notes: TaskNotesInput.Text,
+                            ProjectId: varSelectedProject.Id
+                        }),
+                        // Update existing task
+                        UpdateIf(colCurrentTasks,
+                            Id = varSelectedTask.Id,
+                            {
+                                Title: TaskTitleInput.Text,
+                                Description: TaskDescriptionInput.Text,
+                                Status: TaskStatusDropdown.Selected.Value,
+                                Owner: TaskOwnerComboBox.Selected,
+                                StartDate: TaskStartDate.SelectedDate,
+                                EndDate: TaskEndDate.SelectedDate,
+                                Notes: TaskNotesInput.Text
+                            }
+                        )
+                    );
+                    Set(varShowTaskForm, false);
+                    Notify("Task saved successfully", NotificationType.Success)
+                Fill: =RGBA(43, 90, 160, 1)
+                Color: =RGBA(255, 255, 255, 1)
+                X: =Parent.Width - 220
+                Y: =Parent.Height - 60
+                Width: =100
+                Height: =40
+                
+            CancelTaskButton As Button:
+                Text: ="Cancel"
+                OnSelect: =Set(varShowTaskForm, false)
+                Fill: =RGBA(255, 255, 255, 1)
+                Color: =RGBA(107, 114, 128, 1)
+                BorderColor: =RGBA(229, 231, 235, 1)
+                BorderThickness: =1
+                X: =Parent.Width - 110
+                Y: =Parent.Height - 60
+                Width: =80
+                Height: =40
+                
+    # ===============================
+    # DELETE CONFIRMATION DIALOG
+    # ===============================
+    DeleteConfirmDialog As Container:
+        Visible: =varShowDeleteConfirm
+        Fill: =RGBA(0, 0, 0, 0.5)
+        Width: =App.Width
+        Height: =App.Height
+        
+        ConfirmContainer As Container:
+            Width: =400
+            Height: =200
+            X: =Parent.Width / 2 - 200
+            Y: =Parent.Height / 2 - 100
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderRadius: =8
+            
+            ConfirmTitle As Label:
+                Text: ="Delete Project"
+                Font: =Font.Bold
+                Size: =18
+                X: =20
+                Y: =20
+                
+            ConfirmMessage As Label:
+                Text: ="Are you sure you want to delete this project? This action cannot be undone."
+                Size: =14
+                X: =20
+                Y: =60
+                Width: =Parent.Width - 40
+                
+            ConfirmDeleteButton As Button:
+                Text: ="Delete"
+                OnSelect: |
+                    =Remove(colProjects, varSelectedProject);
+                    Set(varShowDeleteConfirm, false);
+                    Back();
+                    Notify("Project deleted", NotificationType.Information)
+                Fill: =RGBA(239, 68, 68, 1)
+                Color: =RGBA(255, 255, 255, 1)
+                X: =Parent.Width - 180
+                Y: =Parent.Height - 50
+                Width: =80
+                Height: =35
+                
+            CancelDeleteButton As Button:
+                Text: ="Cancel"
+                OnSelect: =Set(varShowDeleteConfirm, false)
+                Fill: =RGBA(255, 255, 255, 1)
+                Color: =RGBA(107, 114, 128, 1)
+                BorderColor: =RGBA(229, 231, 235, 1)
+                BorderThickness: =1
+                X: =Parent.Width - 90
+                Y: =Parent.Height - 50
+                Width: =70
+                Height: =35
