@@ -2,15 +2,15 @@
 
 import { User } from "@/types";
 
-// Editor list - these users have full CRUD permissions
+// Editor list - Design Operations and Leadership have full CRUD permissions
 const EDITORS = [
-  "sarah@chick-fil-a.com",
-  "marcus@chick-fil-a.com",
-  "emily@chick-fil-a.com"
+  "anna.chen@chick-fil-a.com",
+  "kent.williams@chick-fil-a.com",
+  "brian.durant@chick-fil-a.com"
 ];
 
 // Mock current user - in production, this would come from auth provider
-const CURRENT_USER_EMAIL = "sarah@chick-fil-a.com"; // TODO: Wire to actual auth
+const CURRENT_USER_EMAIL = "anna.chen@chick-fil-a.com"; // Design Operations
 
 export function getCurrentUser(): User {
   const email = CURRENT_USER_EMAIL;
