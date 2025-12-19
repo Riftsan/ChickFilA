@@ -9,7 +9,7 @@ import {
   Trash2, 
   Download, 
   Plus, 
-  X
+  UtensilsCrossed
 } from "lucide-react";
 import {
   getProjectById,
@@ -229,13 +229,14 @@ export default function ProjectDetail() {
   
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b bg-card">
+      <header className="border-b bg-primary text-primary-foreground shadow-medium">
         <div className="container mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <Button
                 variant="ghost"
                 size="icon"
+                className="text-primary-foreground hover:bg-primary-foreground/10"
                 onClick={() => {
                   if (isDirty) {
                     if (confirm("You have unsaved changes. Are you sure you want to leave?")) {
@@ -248,16 +249,25 @@ export default function ProjectDetail() {
               >
                 <ArrowLeft className="h-4 w-4" />
               </Button>
-              <div>
-                <h1 className="text-2xl font-bold">{project.title}</h1>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Last updated {format(new Date(project.lastUpdated), "PPP")}
-                </p>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-primary-foreground/10 rounded-full flex items-center justify-center">
+                  <UtensilsCrossed className="h-5 w-5" />
+                </div>
+                <div>
+                  <h1 className="text-2xl font-bold tracking-tight">{project.title}</h1>
+                  <p className="text-sm text-primary-foreground/80 mt-0.5">
+                    Last updated {format(new Date(project.lastUpdated), "PPP")}
+                  </p>
+                </div>
               </div>
             </div>
             
             <div className="flex items-center gap-3">
-              <Button variant="outline" onClick={handleExportPDF}>
+              <Button 
+                variant="outline" 
+                onClick={handleExportPDF}
+                className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 border-0 font-semibold"
+              >
                 <Download className="mr-2 h-4 w-4" />
                 Export PDF
               </Button>
@@ -267,6 +277,7 @@ export default function ProjectDetail() {
                   <>
                     <Button
                       variant="outline"
+                      className="bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30 hover:bg-primary-foreground/30"
                       onClick={() => {
                         setIsEditing(false);
                         setIsDirty(false);
@@ -276,6 +287,7 @@ export default function ProjectDetail() {
                       Cancel
                     </Button>
                     <Button
+                      className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 font-semibold"
                       onClick={() => projectFormData && handleProjectSubmit(projectFormData)}
                       disabled={!isDirty || updateProjectMutation.isPending}
                     >
@@ -285,11 +297,15 @@ export default function ProjectDetail() {
                   </>
                 ) : (
                   <>
-                    <Button onClick={() => setIsEditing(true)}>
+                    <Button 
+                      className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 font-semibold"
+                      onClick={() => setIsEditing(true)}
+                    >
                       Edit Project
                     </Button>
                     <Button
-                      variant="destructive"
+                      variant="outline"
+                      className="bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30 hover:bg-primary-foreground/30"
                       onClick={() => setShowDeleteDialog(true)}
                     >
                       <Trash2 className="mr-2 h-4 w-4" />

@@ -18,6 +18,10 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				sans: ['Source Sans Pro', 'system-ui', 'sans-serif'],
+				display: ['Playfair Display', 'serif'],
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
@@ -85,12 +89,23 @@ export default {
 					'in-progress': 'hsl(var(--status-in-progress))',
 					'blocked': 'hsl(var(--status-blocked))',
 					'completed': 'hsl(var(--status-completed))'
+				},
+				// Chick-fil-A specific colors
+				cfa: {
+					red: 'hsl(351 83% 49%)',
+					white: 'hsl(0 0% 100%)',
+					black: 'hsl(0 0% 12%)',
 				}
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
 				md: 'calc(var(--radius) - 2px)',
 				sm: 'calc(var(--radius) - 4px)'
+			},
+			boxShadow: {
+				'soft': '0 2px 8px -2px rgba(0, 0, 0, 0.1)',
+				'medium': '0 4px 12px -4px rgba(0, 0, 0, 0.15)',
+				'elevated': '0 8px 24px -8px rgba(0, 0, 0, 0.2)',
 			},
 			keyframes: {
 				'accordion-down': {
@@ -108,11 +123,16 @@ export default {
 					to: {
 						height: '0'
 					}
+				},
+				'fade-in': {
+					from: { opacity: '0', transform: 'translateY(8px)' },
+					to: { opacity: '1', transform: 'translateY(0)' }
 				}
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
-				'accordion-up': 'accordion-up 0.2s ease-out'
+				'accordion-up': 'accordion-up 0.2s ease-out',
+				'fade-in': 'fade-in 0.3s ease-out'
 			}
 		}
 	},
