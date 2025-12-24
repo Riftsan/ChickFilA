@@ -2,11 +2,15 @@ import { ResourceNeed, AvailabilityStatus } from "@/types";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Users, CircleDot } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Users, CircleDot, Pencil, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ResourceAllocationProps {
   resourceNeeds: ResourceNeed[];
+  editable?: boolean;
+  onEdit?: (id: string) => void;
+  onDelete?: (id: string) => void;
 }
 
 const availabilityConfig: Record<AvailabilityStatus, { label: string; color: string; bgColor: string }> = {
@@ -15,7 +19,7 @@ const availabilityConfig: Record<AvailabilityStatus, { label: string; color: str
   red: { label: "At Capacity", color: "text-destructive", bgColor: "bg-destructive" }
 };
 
-export function ResourceAllocation({ resourceNeeds }: ResourceAllocationProps) {
+export function ResourceAllocation({ resourceNeeds, editable, onEdit, onDelete }: ResourceAllocationProps) {
   const designTeam = resourceNeeds.filter(r => r.role === "Design Team");
   const stakeholders = resourceNeeds.filter(r => r.role === "Stakeholder");
 
@@ -31,7 +35,13 @@ export function ResourceAllocation({ resourceNeeds }: ResourceAllocationProps) {
           <h4 className="text-sm font-medium text-muted-foreground mb-3">Design Team</h4>
           <div className="space-y-3">
             {designTeam.map(resource => (
-              <ResourceRow key={resource.id} resource={resource} />
+              <ResourceRow 
+                key={resource.id} 
+                resource={resource} 
+                editable={editable}
+                onEdit={onEdit}
+                onDelete={onDelete}
+              />
             ))}
           </div>
         </div>
@@ -42,7 +52,13 @@ export function ResourceAllocation({ resourceNeeds }: ResourceAllocationProps) {
           <h4 className="text-sm font-medium text-muted-foreground mb-3">Stakeholders</h4>
           <div className="space-y-3">
             {stakeholders.map(resource => (
-              <ResourceRow key={resource.id} resource={resource} />
+              <ResourceRow 
+                key={resource.id} 
+                resource={resource}
+                editable={editable}
+                onEdit={onEdit}
+                onDelete={onDelete}
+              />
             ))}
           </div>
         </div>
@@ -61,7 +77,14 @@ export function ResourceAllocation({ resourceNeeds }: ResourceAllocationProps) {
   );
 }
 
-function ResourceRow({ resource }: { resource: ResourceNeed }) {
+interface ResourceRowProps {
+  resource: ResourceNeed;
+  editable?: boolean;
+  onEdit?: (id: string) => void;
+  onDelete?: (id: string) => void;
+}
+
+function ResourceRow({ resource, editable, onEdit, onDelete }: ResourceRowProps) {
   const config = availabilityConfig[resource.availability];
   
   return (
@@ -81,6 +104,27 @@ function ResourceRow({ resource }: { resource: ResourceNeed }) {
           {resource.allocation}%
         </Badge>
         <div className={cn("w-2.5 h-2.5 rounded-full", config.bgColor)} />
+        
+        {editable && (
+          <div className="flex items-center gap-1 ml-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              onClick={() => onEdit?.(resource.id)}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-destructive hover:text-destructive"
+              onClick={() => onDelete?.(resource.id)}
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -39,7 +39,6 @@ const projectSchema = z.object({
   division: z.string().min(1, "Division is required"),
   priority: z.enum(["Low", "Medium", "High"]),
   status: z.enum(["Not Started", "In Progress", "On Hold", "Completed", "Cancelled"]),
-  barriers: z.string(),
   info: z.string(),
   startDate: z.date(),
   endDate: z.date(),
@@ -66,7 +65,6 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
       division: project?.division || "",
       priority: project?.priority || "Medium",
       status: project?.status || "Not Started",
-      barriers: project?.barriers || "",
       info: project?.info || "",
       startDate: project?.startDate ? new Date(project.startDate) : new Date(),
       endDate: project?.endDate ? new Date(project.endDate) : new Date(),
@@ -296,17 +294,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
               id="info"
               {...form.register("info")}
               placeholder="Describe the project's intent and goals..."
-              className="mt-1 min-h-[100px]"
-            />
-          </div>
-          
-          <div>
-            <Label htmlFor="barriers">Barriers / Challenges</Label>
-            <Textarea
-              id="barriers"
-              {...form.register("barriers")}
-              placeholder="List any barriers or challenges..."
-              className="mt-1 min-h-[100px]"
+              className="mt-1 min-h-[200px]"
             />
           </div>
         </div>
