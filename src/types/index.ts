@@ -8,7 +8,6 @@ export interface Person {
 }
 
 export type Priority = "Low" | "Medium" | "High";
-export type TaskStatus = "Not Started" | "In Progress" | "Blocked" | "Completed";
 export type ProjectStatus = "Not Started" | "In Progress" | "On Hold" | "Completed" | "Cancelled";
 export type ProjectType = "Generalist" | "Proactive" | "Responsive";
 export type MilestoneStatus = "Not Started" | "In Progress" | "Completed" | "At Risk";
@@ -85,8 +84,6 @@ export interface Project {
   startDate: Date;
   endDate: Date;
   lastUpdated: Date;
-  taskCount?: number;
-  completedTaskCount?: number;
   // UC2, UC10-UC11: Budget
   budget?: Budget;
   // UC7: Accomplishments
@@ -109,26 +106,7 @@ export interface Project {
   levelOfEffort?: LevelOfEffort;
 }
 
-export interface Task {
-  id: string;
-  projectId: string;
-  title: string;
-  description: string;
-  status: TaskStatus;
-  startDate: Date;
-  endDate: Date;
-  owner: Person;
-  notes: string;
-  lastUpdated: Date;
-}
-
 export interface User {
   email: string;
   role: "Editor" | "Reader";
-}
-
-export interface NotificationDigest {
-  assignee: Person;
-  tasks: Task[];
-  timestamp: Date;
 }

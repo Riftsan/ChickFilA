@@ -8,20 +8,14 @@ import {
   Save, 
   Trash2, 
   Download, 
-  Plus, 
   UtensilsCrossed
 } from "lucide-react";
 import {
   getProjectById,
-  getTasksByProjectId,
   updateProject,
   deleteProject,
-  createTask,
-  updateTask,
-  deleteTask,
-  getProjectWithTasks
 } from "@/services/project-service";
-import { Project, Task } from "@/types";
+import { Project } from "@/types";
 import { isEditor } from "@/lib/auth";
 import { exportProjectToPDF } from "@/lib/pdf-export";
 import { ProjectStatusBadge } from "@/components/ProjectStatusBadge";
@@ -36,19 +30,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProjectForm } from "@/components/ProjectForm";
-import { TaskForm } from "@/components/TaskForm";
-import { TaskTable } from "@/components/TaskTable";
-import { StatusBadge } from "@/components/StatusBadge";
 import { ProjectDetailSkeleton } from "@/components/LoadingSkeleton";
 import { RoleGuard } from "@/components/RoleGuard";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -66,8 +51,6 @@ export default function ProjectDetail() {
   
   const [isEditing, setIsEditing] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const [showTaskDialog, setShowTaskDialog] = useState(false);
-  const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [isDirty, setIsDirty] = useState(false);
   const [projectFormData, setProjectFormData] = useState<Partial<Project> | null>(null);
   
@@ -77,13 +60,6 @@ export default function ProjectDetail() {
   const { data: project, isLoading: projectLoading } = useQuery({
     queryKey: ["project", id],
     queryFn: () => getProjectById(id!),
-    enabled: !!id,
-  });
-  
-  // Fetch tasks
-  const { data: tasks = [], isLoading: tasksLoading } = useQuery({
-    queryKey: ["tasks", id],
-    queryFn: () => getTasksByProjectId(id!),
     enabled: !!id,
   });
   
@@ -116,48 +92,6 @@ export default function ProjectDetail() {
     },
   });
   
-  // Task mutations
-  const createTaskMutation = useMutation({
-    mutationFn: (data: Omit<Task, "id" | "lastUpdated">) => createTask(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["tasks", id] });
-      queryClient.invalidateQueries({ queryKey: ["project", id] });
-      toast.success("Task created successfully");
-      setShowTaskDialog(false);
-      setEditingTask(null);
-    },
-    onError: () => {
-      toast.error("Failed to create task");
-    },
-  });
-  
-  const updateTaskMutation = useMutation({
-    mutationFn: ({ taskId, updates }: { taskId: string; updates: Partial<Task> }) =>
-      updateTask(taskId, updates),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["tasks", id] });
-      queryClient.invalidateQueries({ queryKey: ["project", id] });
-      toast.success("Task updated successfully");
-      setShowTaskDialog(false);
-      setEditingTask(null);
-    },
-    onError: () => {
-      toast.error("Failed to update task");
-    },
-  });
-  
-  const deleteTaskMutation = useMutation({
-    mutationFn: (taskId: string) => deleteTask(taskId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["tasks", id] });
-      queryClient.invalidateQueries({ queryKey: ["project", id] });
-      toast.success("Task deleted successfully");
-    },
-    onError: () => {
-      toast.error("Failed to delete task");
-    },
-  });
-  
   // Handle navigation away with unsaved changes
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -176,30 +110,11 @@ export default function ProjectDetail() {
     updateProjectMutation.mutate(data);
   };
   
-  const handleTaskSubmit = (data: Partial<Task>) => {
-    if (editingTask) {
-      updateTaskMutation.mutate({
-        taskId: editingTask.id,
-        updates: data,
-      });
-    } else {
-      createTaskMutation.mutate({
-        ...data,
-        projectId: id!,
-      } as Omit<Task, "id" | "lastUpdated">);
-    }
-  };
-  
-  const handleTaskQuickUpdate = (taskId: string, updates: Partial<Task>) => {
-    updateTaskMutation.mutate({ taskId, updates });
-  };
-  
   const handleExportPDF = async () => {
     if (!project) return;
     const loadingId = toast.loading("Generating PDF...");
     try {
-      const { tasks } = await getProjectWithTasks(project.id);
-      await exportProjectToPDF(project, tasks);
+      await exportProjectToPDF(project);
       toast.success("PDF exported successfully");
     } catch (err) {
       console.error("PDF export failed", err);
@@ -208,7 +123,8 @@ export default function ProjectDetail() {
       toast.dismiss(loadingId);
     }
   };
-  if (projectLoading || tasksLoading) {
+  
+  if (projectLoading) {
     return (
       <div className="container mx-auto p-6">
         <ProjectDetailSkeleton />
@@ -228,11 +144,6 @@ export default function ProjectDetail() {
       </div>
     );
   }
-  
-  const statusCounts = tasks.reduce((acc, task) => {
-    acc[task.status] = (acc[task.status] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
   
   return (
     <div className="min-h-screen bg-background">
@@ -346,13 +257,12 @@ export default function ProjectDetail() {
           </Card>
         ) : (
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid w-full grid-cols-6 mb-6">
+            <TabsList className="grid w-full grid-cols-5 mb-6">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="milestones">Milestones</TabsTrigger>
               <TabsTrigger value="budget">Budget</TabsTrigger>
               <TabsTrigger value="resources">Resources</TabsTrigger>
               <TabsTrigger value="materials">Materials</TabsTrigger>
-              <TabsTrigger value="tasks">Tasks ({tasks.length})</TabsTrigger>
             </TabsList>
 
             {/* Overview Tab */}
@@ -478,45 +388,6 @@ export default function ProjectDetail() {
                 </Card>
               )}
             </TabsContent>
-
-            {/* Tasks Tab */}
-            <TabsContent value="tasks" className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <h2 className="text-xl font-semibold">Tasks</h2>
-                  <div className="flex gap-2">
-                    {Object.entries(statusCounts).map(([status, count]) => (
-                      <Badge key={status} variant="outline">
-                        {status}: {count}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-                
-                <RoleGuard>
-                  <Button
-                    onClick={() => {
-                      setEditingTask(null);
-                      setShowTaskDialog(true);
-                    }}
-                  >
-                    <Plus className="mr-2 h-4 w-4" />
-                    Add Task
-                  </Button>
-                </RoleGuard>
-              </div>
-              
-              <TaskTable
-                tasks={tasks}
-                onEdit={(task) => {
-                  setEditingTask(task);
-                  setShowTaskDialog(true);
-                }}
-                onDelete={(taskId) => deleteTaskMutation.mutate(taskId)}
-                onQuickUpdate={handleTaskQuickUpdate}
-                isEditor={canEdit}
-              />
-            </TabsContent>
           </Tabs>
         )}
       </main>
@@ -527,8 +398,7 @@ export default function ProjectDetail() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Project</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete "{project.title}"? This will also delete all
-              associated tasks. This action cannot be undone.
+              Are you sure you want to delete "{project.title}"? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -542,28 +412,6 @@ export default function ProjectDetail() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      
-      {/* Task form dialog */}
-      <Dialog open={showTaskDialog} onOpenChange={setShowTaskDialog}>
-        <DialogContent className="sm:max-w-[540px]">
-          <DialogHeader>
-            <DialogTitle>
-              {editingTask ? "Edit Task" : "Add New Task"}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="mt-6">
-            <TaskForm
-              task={editingTask || undefined}
-              onSubmit={handleTaskSubmit}
-              onCancel={() => {
-                setShowTaskDialog(false);
-                setEditingTask(null);
-              }}
-              isLoading={createTaskMutation.isPending || updateTaskMutation.isPending}
-            />
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

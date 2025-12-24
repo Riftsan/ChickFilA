@@ -337,7 +337,7 @@ export default function Projects() {
                       <TableHead className="font-bold">Status</TableHead>
                       <TableHead className="font-bold">Start Date</TableHead>
                       <TableHead className="font-bold">End Date</TableHead>
-                      <TableHead className="text-center font-bold">Tasks</TableHead>
+                      <TableHead className="text-center font-bold">Milestones</TableHead>
                       {isEditor && <TableHead className="font-bold w-12"></TableHead>}
                     </TableRow>
                   </TableHeader>
@@ -388,7 +388,7 @@ export default function Projects() {
                         </TableCell>
                         <TableCell className="text-center">
                           <Badge variant="outline" className="border-2 font-semibold">
-                            {project.completedTaskCount || 0}/{project.taskCount || 0}
+                            {project.milestones?.filter(m => m.status === "Completed").length || 0}/{project.milestones?.length || 0}
                           </Badge>
                         </TableCell>
                         {isEditor && (
@@ -431,7 +431,7 @@ export default function Projects() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Project?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the project and all associated tasks.
+              This action cannot be undone. This will permanently delete the project.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

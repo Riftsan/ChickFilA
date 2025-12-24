@@ -1,9 +1,9 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { format } from "date-fns";
-import { Project, Task } from "@/types";
+import { Project } from "@/types";
 
-export async function exportProjectToPDF(project: Project, tasks: Task[]) {
+export async function exportProjectToPDF(project: Project) {
   const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
   const pageWidth = doc.internal.pageSize.getWidth();
   const margin = 20;
@@ -60,11 +60,6 @@ export async function exportProjectToPDF(project: Project, tasks: Task[]) {
   // Status and Priority
   doc.text(`Status: ${project.status}`, margin, yPos);
   doc.text(`Priority: ${project.priority}`, pageWidth / 2, yPos);
-  yPos += 7;
-  
-  // Stats
-  const completed = tasks.filter(t => t.status === "Completed").length;
-  doc.text(`Tasks: ${completed}/${tasks.length} completed`, margin, yPos);
   yPos += 10;
   
   // Divider
@@ -100,8 +95,8 @@ export async function exportProjectToPDF(project: Project, tasks: Task[]) {
     yPos += barrierLines.length * 5 + 10;
   }
   
-  // Tasks section
-  if (tasks.length > 0) {
+  // Milestones section
+  if (project.milestones && project.milestones.length > 0) {
     // Check if we need a new page
     if (yPos > 200) {
       doc.addPage();
@@ -110,23 +105,21 @@ export async function exportProjectToPDF(project: Project, tasks: Task[]) {
     
     doc.setFontSize(12);
     doc.setFont("helvetica", "bold");
-    doc.text("Tasks", margin, yPos);
+    doc.text("Milestones", margin, yPos);
     yPos += 10;
     
-    // Prepare table data - no truncation for notes
-    const tableData = tasks.map(task => [
-      task.title,
-      task.owner.name,
-      task.status,
-      format(new Date(task.startDate), "MM/dd/yyyy"),
-      format(new Date(task.endDate), "MM/dd/yyyy"),
-      task.notes || ""  // Show full notes content
+    // Prepare table data
+    const tableData = project.milestones.map(milestone => [
+      milestone.title,
+      format(new Date(milestone.targetDate), "MM/dd/yyyy"),
+      milestone.status,
+      milestone.description || ""
     ]);
     
-    // Add tasks table
+    // Add milestones table
     autoTable(doc, {
       startY: yPos,
-      head: [["Title", "Owner", "Status", "Start", "End", "Notes"]],
+      head: [["Milestone", "Target Date", "Status", "Description"]],
       body: tableData,
       margin: { left: margin, right: margin },
       theme: "grid",
@@ -146,30 +139,66 @@ export async function exportProjectToPDF(project: Project, tasks: Task[]) {
         fillColor: theme.zebra as [number, number, number],
       },
       columnStyles: {
-        0: { cellWidth: 30 }, // Title
-        1: { cellWidth: 24 }, // Owner
-        2: { cellWidth: 20, halign: 'center', cellPadding: 2 }, // Status
-        3: { cellWidth: 26, halign: 'center', cellPadding: 2 }, // Start - wider to prevent wrap
-        4: { cellWidth: 26, halign: 'center', cellPadding: 2 }, // End - wider to prevent wrap
-        5: { cellWidth: 'auto', cellPadding: 2 }, // Notes - auto width with text wrap
+        0: { cellWidth: 40 },
+        1: { cellWidth: 28, halign: 'center' },
+        2: { cellWidth: 25, halign: 'center' },
+        3: { cellWidth: 'auto' },
       },
-      didDrawPage: function() {
-        // Footer with timestamp
-        const timestamp = format(new Date(), "PPP 'at' p");
-        doc.setFontSize(8);
-        doc.setFont("helvetica", "italic");
-        doc.text(
-          `Generated on ${timestamp}`,
-          pageWidth / 2,
-          doc.internal.pageSize.getHeight() - 10,
-          { align: "center" }
-        );
+    });
+    
+    yPos = (doc as any).lastAutoTable.finalY + 10;
+  }
+  
+  // Accomplishments section
+  if (project.accomplishments && project.accomplishments.length > 0) {
+    // Check if we need a new page
+    if (yPos > 220) {
+      doc.addPage();
+      yPos = 20;
+    }
+    
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
+    doc.text("Accomplishments", margin, yPos);
+    yPos += 10;
+    
+    const accTableData = project.accomplishments.map(acc => [
+      format(new Date(acc.date), "MM/dd/yyyy"),
+      acc.description,
+      acc.addedBy.name
+    ]);
+    
+    autoTable(doc, {
+      startY: yPos,
+      head: [["Date", "Accomplishment", "Added By"]],
+      body: accTableData,
+      margin: { left: margin, right: margin },
+      theme: "grid",
+      styles: {
+        fontSize: 8,
+        cellPadding: 2,
+        overflow: 'linebreak',
+        lineColor: theme.border as [number, number, number],
+        lineWidth: 0.2,
+      },
+      headStyles: {
+        fillColor: theme.primary as [number, number, number],
+        textColor: 255,
+        fontStyle: "bold",
+      },
+      alternateRowStyles: {
+        fillColor: theme.zebra as [number, number, number],
+      },
+      columnStyles: {
+        0: { cellWidth: 28, halign: 'center' },
+        1: { cellWidth: 'auto' },
+        2: { cellWidth: 30 },
       },
     });
   }
   
-  // Footer on last page if no tasks
-  if (tasks.length === 0) {
+  // Footer with timestamp
+  const addFooter = () => {
     const timestamp = format(new Date(), "PPP 'at' p");
     doc.setFontSize(8);
     doc.setFont("helvetica", "italic");
@@ -179,11 +208,10 @@ export async function exportProjectToPDF(project: Project, tasks: Task[]) {
       doc.internal.pageSize.getHeight() - 10,
       { align: "center" }
     );
-  }
+  };
+  
+  addFooter();
   
   // Save the PDF
   doc.save(`${project.title.replace(/[^a-zA-Z0-9]/g, "_")}_Report.pdf`);
-  
-  // TODO: In production, you might want to return the PDF blob for upload to SharePoint
-  // return doc.output('blob');
 }

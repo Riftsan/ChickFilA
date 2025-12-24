@@ -1,19 +1,20 @@
 import { Badge } from "@/components/ui/badge";
-import { TaskStatus } from "@/types";
+import { MilestoneStatus } from "@/types";
 
 interface StatusBadgeProps {
-  status: TaskStatus;
+  status: MilestoneStatus;
 }
 
 export function StatusBadge({ status }: StatusBadgeProps) {
-  const variant = `status-${status.toLowerCase().replace(" ", "-")}` as 
-    | "status-not-started" 
-    | "status-in-progress" 
-    | "status-blocked" 
-    | "status-completed";
+  const variantMap: Record<MilestoneStatus, "status-not-started" | "status-in-progress" | "status-completed" | "destructive"> = {
+    "Not Started": "status-not-started",
+    "In Progress": "status-in-progress",
+    "Completed": "status-completed",
+    "At Risk": "destructive",
+  };
   
   return (
-    <Badge variant={variant}>
+    <Badge variant={variantMap[status]}>
       {status}
     </Badge>
   );

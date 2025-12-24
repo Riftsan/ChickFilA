@@ -7,12 +7,12 @@ import {
   BarChart3,
   TrendingUp,
   DollarSign,
-  Users,
   CheckCircle2,
   Clock,
   AlertTriangle,
   XCircle,
   Pause,
+  Target,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -39,8 +39,8 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
     let totalBudgeted = 0;
     let totalCommitted = 0;
     let totalActual = 0;
-    let totalTasks = 0;
-    let completedTasks = 0;
+    let totalMilestones = 0;
+    let completedMilestones = 0;
 
     filteredProjects.forEach(project => {
       statusCounts[project.status]++;
@@ -49,8 +49,10 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
         totalCommitted += project.budget.committed;
         totalActual += project.budget.actual;
       }
-      totalTasks += project.taskCount || 0;
-      completedTasks += project.completedTaskCount || 0;
+      if (project.milestones) {
+        totalMilestones += project.milestones.length;
+        completedMilestones += project.milestones.filter(m => m.status === "Completed").length;
+      }
     });
 
     const commitmentLevelCounts = {
@@ -72,9 +74,9 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
       totalBudgeted,
       totalCommitted,
       totalActual,
-      totalTasks,
-      completedTasks,
-      taskCompletionRate: totalTasks > 0 ? (completedTasks / totalTasks) * 100 : 0,
+      totalMilestones,
+      completedMilestones,
+      milestoneCompletionRate: totalMilestones > 0 ? (completedMilestones / totalMilestones) * 100 : 0,
       commitmentLevelCounts,
       functionalAreaCounts,
       projectCount: filteredProjects.length,
@@ -141,11 +143,11 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
         <Card className="p-4 border-2 hover:shadow-medium transition-shadow">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-primary/10">
-              <Users className="h-5 w-5 text-primary" />
+              <Target className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Task Progress</p>
-              <p className="text-2xl font-bold">{stats.taskCompletionRate.toFixed(0)}%</p>
+              <p className="text-sm text-muted-foreground">Milestones</p>
+              <p className="text-2xl font-bold">{stats.completedMilestones}/{stats.totalMilestones}</p>
             </div>
           </div>
         </Card>
