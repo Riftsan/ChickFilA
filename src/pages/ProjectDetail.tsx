@@ -15,7 +15,7 @@ import {
   updateProject,
   deleteProject,
 } from "@/services/project-service";
-import { Project } from "@/types";
+import { Project, Milestone } from "@/types";
 import { isEditor } from "@/lib/auth";
 import { exportProjectToPDF } from "@/lib/pdf-export";
 import { ProjectStatusBadge } from "@/components/ProjectStatusBadge";
@@ -347,13 +347,24 @@ export default function ProjectDetail() {
 
             {/* Milestones Tab */}
             <TabsContent value="milestones">
-              {project.milestones && project.milestones.length > 0 ? (
-                <MilestoneTimeline milestones={project.milestones} />
-              ) : (
-                <Card className="p-6 text-center text-muted-foreground">
-                  No milestones defined for this project
-                </Card>
-              )}
+              <MilestoneTimeline 
+                milestones={project.milestones || []}
+                editable={canEdit}
+                onAdd={(milestone) => {
+                  const newMilestone: Milestone = {
+                    ...milestone,
+                    id: `milestone-${Date.now()}`
+                  };
+                  const updatedMilestones = [...(project.milestones || []), newMilestone];
+                  updateProjectMutation.mutate({ milestones: updatedMilestones });
+                }}
+                onEdit={(id, updates) => {
+                  const updatedMilestones = (project.milestones || []).map(m =>
+                    m.id === id ? { ...m, ...updates } : m
+                  );
+                  updateProjectMutation.mutate({ milestones: updatedMilestones });
+                }}
+              />
             </TabsContent>
 
             {/* Budget Tab */}
