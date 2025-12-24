@@ -195,110 +195,112 @@ export default function Projects() {
             />
           </div>
           
-          {/* Functional Area Filter */}
+          {/* Combined Filter Button */}
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="outline" className="border-2">
                 <Filter className="mr-2 h-4 w-4" />
-                Area
-                {areaFilter.length > 0 && (
+                Filters
+                {(areaFilter.length + statusFilter.length + commitmentFilter.length) > 0 && (
                   <Badge variant="secondary" className="ml-2 bg-primary text-primary-foreground">
-                    {areaFilter.length}
+                    {areaFilter.length + statusFilter.length + commitmentFilter.length}
                   </Badge>
                 )}
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-[200px]">
-              <div className="space-y-2">
-                <Label className="text-sm font-semibold">Functional Area</Label>
-                {FUNCTIONAL_AREAS.map(area => (
-                  <div key={area} className="flex items-center space-x-2">
-                    <Checkbox
-                      id={`area-${area}`}
-                      checked={areaFilter.includes(area)}
-                      onCheckedChange={() => toggleAreaFilter(area)}
-                      className="border-2 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                    />
-                    <Label
-                      htmlFor={`area-${area}`}
-                      className="text-sm font-normal cursor-pointer flex-1"
-                    >
-                      {area}
-                    </Label>
+            <PopoverContent className="w-[300px] bg-popover" align="end">
+              <div className="space-y-4">
+                {/* Functional Area */}
+                <div>
+                  <Label className="text-sm font-semibold">Functional Area</Label>
+                  <div className="mt-2 space-y-2">
+                    {FUNCTIONAL_AREAS.map(area => (
+                      <div key={area} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`area-${area}`}
+                          checked={areaFilter.includes(area)}
+                          onCheckedChange={() => toggleAreaFilter(area)}
+                          className="border-2 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                        />
+                        <Label
+                          htmlFor={`area-${area}`}
+                          className="text-sm font-normal cursor-pointer flex-1"
+                        >
+                          {area}
+                        </Label>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </PopoverContent>
-          </Popover>
+                </div>
 
-          {/* Status Filter */}
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button variant="outline" className="border-2">
-                <Filter className="mr-2 h-4 w-4" />
-                Status
-                {statusFilter.length > 0 && (
-                  <Badge variant="secondary" className="ml-2 bg-primary text-primary-foreground">
-                    {statusFilter.length}
-                  </Badge>
-                )}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-[200px]">
-              <div className="space-y-2">
-                <Label className="text-sm font-semibold">Filter by Status</Label>
-                {STATUS_OPTIONS.map(status => (
-                  <div key={status} className="flex items-center space-x-2">
-                    <Checkbox
-                      id={status}
-                      checked={statusFilter.includes(status)}
-                      onCheckedChange={() => toggleStatusFilter(status)}
-                      className="border-2 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                    />
-                    <Label
-                      htmlFor={status}
-                      className="text-sm font-normal cursor-pointer flex-1"
-                    >
-                      {status === "Green" ? "🟢" : status === "Yellow" ? "🟡" : "🔴"} {status}
-                    </Label>
-                  </div>
-                ))}
-              </div>
-            </PopoverContent>
-          </Popover>
+                <div className="border-t" />
 
-          {/* Commitment Filter */}
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button variant="outline" className="border-2">
-                <Filter className="mr-2 h-4 w-4" />
-                Commitment
-                {commitmentFilter.length > 0 && (
-                  <Badge variant="secondary" className="ml-2 bg-primary text-primary-foreground">
-                    {commitmentFilter.length}
-                  </Badge>
-                )}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-[200px]">
-              <div className="space-y-2">
-                <Label className="text-sm font-semibold">Commitment Level</Label>
-                {COMMITMENT_LEVELS.map(level => (
-                  <div key={level} className="flex items-center space-x-2">
-                    <Checkbox
-                      id={`commitment-${level}`}
-                      checked={commitmentFilter.includes(level)}
-                      onCheckedChange={() => toggleCommitmentFilter(level)}
-                      className="border-2 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                    />
-                    <Label
-                      htmlFor={`commitment-${level}`}
-                      className="text-sm font-normal cursor-pointer flex-1"
-                    >
-                      {level}
-                    </Label>
+                {/* Status */}
+                <div>
+                  <Label className="text-sm font-semibold">Status</Label>
+                  <div className="mt-2 space-y-2">
+                    {STATUS_OPTIONS.map(status => (
+                      <div key={status} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`status-${status}`}
+                          checked={statusFilter.includes(status)}
+                          onCheckedChange={() => toggleStatusFilter(status)}
+                          className="border-2 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                        />
+                        <Label
+                          htmlFor={`status-${status}`}
+                          className="text-sm font-normal cursor-pointer flex-1"
+                        >
+                          {status === "Green" ? "🟢" : status === "Yellow" ? "🟡" : "🔴"} {status}
+                        </Label>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                </div>
+
+                <div className="border-t" />
+
+                {/* Commitment Level */}
+                <div>
+                  <Label className="text-sm font-semibold">Commitment Level</Label>
+                  <div className="mt-2 space-y-2">
+                    {COMMITMENT_LEVELS.map(level => (
+                      <div key={level} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`commitment-${level}`}
+                          checked={commitmentFilter.includes(level)}
+                          onCheckedChange={() => toggleCommitmentFilter(level)}
+                          className="border-2 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                        />
+                        <Label
+                          htmlFor={`commitment-${level}`}
+                          className="text-sm font-normal cursor-pointer flex-1"
+                        >
+                          {level}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Clear All Button */}
+                {(areaFilter.length + statusFilter.length + commitmentFilter.length) > 0 && (
+                  <>
+                    <div className="border-t" />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="w-full"
+                      onClick={() => {
+                        setAreaFilter([]);
+                        setStatusFilter([]);
+                        setCommitmentFilter([]);
+                      }}
+                    >
+                      Clear All Filters
+                    </Button>
+                  </>
+                )}
               </div>
             </PopoverContent>
           </Popover>
