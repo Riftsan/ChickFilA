@@ -1,13 +1,16 @@
 // Seed data for Chick-fil-A Portfolio Management Tool
 
-import { Project, Task, Person, Milestone, Budget, ResourceNeed, Accomplishment, ProjectMaterial, CollaborationNote } from "@/types";
+import { Project, Task, Person, Milestone, Budget, ResourceNeed, Accomplishment, ProjectMaterial, CollaborationNote, FunctionalArea, CommitmentLevel, BusinessOutcome, LevelOfEffort, RequestedBy } from "@/types";
 
 export const samplePeople: Person[] = [
   { id: "1", name: "Anna Chen", email: "anna.chen@chick-fil-a.com", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=anna" },
   { id: "2", name: "Kent Williams", email: "kent.williams@chick-fil-a.com", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=kent" },
   { id: "3", name: "Brian Durant", email: "brian.durant@chick-fil-a.com", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=brian" },
   { id: "4", name: "Sarah Mitchell", email: "sarah.mitchell@chick-fil-a.com", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=sarah" },
-  { id: "5", name: "Marcus Thompson", email: "marcus.thompson@chick-fil-a.com", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=marcus" }
+  { id: "5", name: "Marcus Thompson", email: "marcus.thompson@chick-fil-a.com", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=marcus" },
+  { id: "6", name: "Ellen Spurlock", email: "ellen.spurlock@chick-fil-a.com", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=ellen" },
+  { id: "7", name: "Justin Fannin", email: "justin.fannin@chick-fil-a.com", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=justin" },
+  { id: "8", name: "Rachel Wilson", email: "rachel.wilson@cushwake.com", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=rachel" }
 ];
 
 // Sample milestones for Portfolio Management Tool
@@ -78,7 +81,15 @@ export const sampleProjects: Project[] = [
     resourceNeeds: portfolioResourceNeeds,
     accomplishments: portfolioAccomplishments,
     materials: portfolioMaterials,
-    collaborationNotes: portfolioNotes
+    collaborationNotes: portfolioNotes,
+    // New fields
+    functionalArea: "Leadership",
+    commitmentLevel: "High",
+    staffLead: samplePeople[0],
+    designConsultant: samplePeople[7],
+    requestedBy: "Develop",
+    businessOutcome: "Strategy",
+    levelOfEffort: "High"
   },
   {
     id: "proj-002",
@@ -108,7 +119,14 @@ export const sampleProjects: Project[] = [
     ],
     accomplishments: [
       { id: "acc-f01", description: "New LED lighting specifications approved - 15% energy savings projected", date: new Date("2024-02-15"), addedBy: samplePeople[2] }
-    ]
+    ],
+    // New fields
+    functionalArea: "FOH",
+    commitmentLevel: "High",
+    staffLead: samplePeople[2],
+    requestedBy: "Areas",
+    businessOutcome: "Standard",
+    levelOfEffort: "High"
   },
   {
     id: "proj-003",
@@ -131,7 +149,14 @@ export const sampleProjects: Project[] = [
       { id: "ms-b02", title: "Layout Designs Approved", targetDate: new Date("2024-05-31"), status: "Not Started" },
       { id: "ms-b03", title: "Pilot Installation", targetDate: new Date("2024-07-31"), status: "Not Started" },
       { id: "ms-b04", title: "Full Rollout Plan", targetDate: new Date("2024-08-31"), status: "Not Started" }
-    ]
+    ],
+    // New fields
+    functionalArea: "BOH",
+    commitmentLevel: "On Deck",
+    staffLead: samplePeople[4],
+    requestedBy: "Regional",
+    businessOutcome: "Standard",
+    levelOfEffort: "High"
   },
   {
     id: "proj-004",
@@ -157,7 +182,69 @@ export const sampleProjects: Project[] = [
     ],
     accomplishments: [
       { id: "acc-d01", description: "Successfully connected Power BI to MS Lists data source", date: new Date("2024-02-28"), addedBy: samplePeople[0] }
-    ]
+    ],
+    // New fields
+    functionalArea: "Leadership",
+    commitmentLevel: "High",
+    staffLead: samplePeople[0],
+    requestedBy: "Develop",
+    businessOutcome: "Strategy",
+    levelOfEffort: "Low"
+  },
+  {
+    id: "proj-005",
+    title: "Site & Drive-Thru Lane Optimization",
+    projectType: "Proactive",
+    owners: [samplePeople[5]],
+    division: "Site & Drive-Thru",
+    priority: "High",
+    status: "In Progress",
+    barriers: "- Local zoning variations\n- Weather considerations for different regions",
+    info: "Optimize drive-thru lane configurations for improved throughput. Focus on dual-lane designs and order accuracy stations.",
+    startDate: new Date("2024-02-01"),
+    endDate: new Date("2024-07-31"),
+    lastUpdated: new Date("2024-02-10"),
+    taskCount: 5,
+    completedTaskCount: 2,
+    budget: { budgeted: 200000, committed: 95000, actual: 45000 },
+    milestones: [
+      { id: "ms-s01", title: "Site Assessment Complete", targetDate: new Date("2024-03-15"), status: "Completed" },
+      { id: "ms-s02", title: "Lane Design Standards", targetDate: new Date("2024-04-30"), status: "In Progress" },
+      { id: "ms-s03", title: "Pilot Sites Selected", targetDate: new Date("2024-05-31"), status: "Not Started" },
+      { id: "ms-s04", title: "Pilot Complete", targetDate: new Date("2024-07-31"), status: "Not Started" }
+    ],
+    // New fields
+    functionalArea: "SDT",
+    commitmentLevel: "High",
+    staffLead: samplePeople[5],
+    designConsultant: samplePeople[7],
+    requestedBy: "SyOps",
+    businessOutcome: "Standard",
+    levelOfEffort: "High"
+  },
+  {
+    id: "proj-006",
+    title: "Assembly Zone SOS Standard",
+    projectType: "Generalist",
+    owners: [samplePeople[6]],
+    division: "Back of House",
+    priority: "Medium",
+    status: "Not Started",
+    barriers: "- Dependent on equipment vendor timelines",
+    info: "Develop standard operating specifications for the assembly zone in back-of-house operations.",
+    startDate: new Date("2024-04-01"),
+    endDate: new Date("2024-06-30"),
+    lastUpdated: new Date("2024-01-25"),
+    taskCount: 0,
+    completedTaskCount: 0,
+    budget: { budgeted: 50000, committed: 0, actual: 0 },
+    // New fields
+    functionalArea: "BOH",
+    commitmentLevel: "Backlog",
+    staffLead: samplePeople[6],
+    requestedBy: "Develop",
+    businessOutcome: "Standard",
+    levelOfEffort: "Low"
   }
 ];
 
