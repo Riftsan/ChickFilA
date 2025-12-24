@@ -54,6 +54,18 @@ export interface Budget {
   actual: number;
 }
 
+// Stakeholder with level of effort
+export interface StakeholderEntry {
+  person: Person;
+  levelOfEffort: "High" | "Med" | "Low";
+}
+
+// Outcome section (Customer/Operator/CFA)
+export interface OutcomeSection {
+  expectedOutcome: string;
+  howWeKnow: string;
+}
+
 // UC12-UC13: Resource Needs
 export interface ResourceNeed {
   id: string;
@@ -128,6 +140,17 @@ export interface Project {
   // Collaboration
   collaborationNotes?: CollaborationNote[];
   levelOfEffort?: LevelOfEffort;
+  
+  // Charter fields (from PowerPoint template)
+  projectTeamLeader?: Person;
+  charterApprover?: string;
+  strategicFit?: string;
+  designStakeholders?: StakeholderEntry[];
+  enterpriseStakeholders?: StakeholderEntry[];
+  // Outcome sections
+  customerOutcome?: OutcomeSection;
+  operatorOutcome?: OutcomeSection;
+  cfaOutcome?: OutcomeSection;
 }
 
 export interface User {
