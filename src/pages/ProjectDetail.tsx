@@ -275,20 +275,18 @@ export default function ProjectDetail() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <Card className="p-6 space-y-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="outline">{project.projectType}</Badge>
+                    {project.projectOwnership && <Badge variant="outline">{project.projectOwnership}</Badge>}
+                    {project.projectGroup && <Badge variant="secondary">{project.projectGroup}</Badge>}
                   </div>
                   
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground">Division</h3>
-                    <p className="mt-1">{project.division}</p>
-                  </div>
-                  
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground">Priority</h3>
-                    <div className="mt-1">
-                      <Badge variant={`priority-${project.priority.toLowerCase()}` as any}>
-                        {project.priority}
-                      </Badge>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <h3 className="text-sm font-medium text-muted-foreground">Inno Phase</h3>
+                      <p className="mt-1">{project.innoPhase || "Not set"}</p>
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-medium text-muted-foreground">Functional Area</h3>
+                      <p className="mt-1">{project.functionalArea || "Not set"}</p>
                     </div>
                   </div>
                   
@@ -300,33 +298,33 @@ export default function ProjectDetail() {
                   </div>
                   
                   <div>
-                    <h3 className="text-sm font-medium text-muted-foreground">Owners</h3>
-                    <div className="mt-1 flex flex-wrap gap-2">
-                      {project.owners.map(owner => (
-                        <Badge key={owner.id} variant="secondary">
-                          {owner.name}
-                        </Badge>
-                      ))}
+                    <h3 className="text-sm font-medium text-muted-foreground">Staff Lead</h3>
+                    <div className="mt-1">
+                      {project.staffLead ? (
+                        <Badge variant="secondary">{project.staffLead.name}</Badge>
+                      ) : (
+                        <span className="text-muted-foreground">Unassigned</span>
+                      )}
                     </div>
                   </div>
                   
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <h3 className="text-sm font-medium text-muted-foreground">Start Date</h3>
-                      <p className="mt-1">{format(new Date(project.startDate), "PPP")}</p>
+                      <p className="mt-1">{project.startDate ? format(new Date(project.startDate), "PPP") : "Not set"}</p>
                     </div>
                     <div>
                       <h3 className="text-sm font-medium text-muted-foreground">End Date</h3>
-                      <p className="mt-1">{format(new Date(project.endDate), "PPP")}</p>
+                      <p className="mt-1">{project.endDate ? format(new Date(project.endDate), "PPP") : "Not set"}</p>
                     </div>
                   </div>
                 </Card>
                 
                 <Card className="p-6">
                   <h3 className="text-sm font-medium text-muted-foreground mb-2">
-                    Project Information
+                    Problem to Solve
                   </h3>
-                  <p className="whitespace-pre-wrap">{project.info || "No information provided"}</p>
+                  <p className="whitespace-pre-wrap">{project.problemToSolve || "No description provided"}</p>
                 </Card>
               </div>
 

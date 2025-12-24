@@ -1,16 +1,30 @@
 import { Badge } from "@/components/ui/badge";
-import { Priority } from "@/types";
+import { CommitmentLevel } from "@/types";
+import { cn } from "@/lib/utils";
 
-interface PriorityBadgeProps {
-  priority: Priority;
+interface CommitmentBadgeProps {
+  commitment?: CommitmentLevel;
 }
 
-export function PriorityBadge({ priority }: PriorityBadgeProps) {
-  const variant = `priority-${priority.toLowerCase()}` as "priority-low" | "priority-medium" | "priority-high";
+export function CommitmentBadge({ commitment }: CommitmentBadgeProps) {
+  if (!commitment) return null;
   
+  const getStyles = () => {
+    switch (commitment) {
+      case "High":
+        return "bg-green-100 text-green-800 border-green-300";
+      case "On Deck":
+        return "bg-yellow-100 text-yellow-800 border-yellow-300";
+      case "Backlog":
+        return "bg-gray-100 text-gray-800 border-gray-300";
+      default:
+        return "";
+    }
+  };
+
   return (
-    <Badge variant={variant}>
-      {priority}
+    <Badge variant="outline" className={cn(getStyles())}>
+      {commitment}
     </Badge>
   );
 }

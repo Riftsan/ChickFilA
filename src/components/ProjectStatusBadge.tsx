@@ -1,30 +1,27 @@
 import { Badge } from "@/components/ui/badge";
-import { ProjectStatus } from "@/types";
+import { TrafficLightStatus } from "@/types";
+import { cn } from "@/lib/utils";
 
 interface ProjectStatusBadgeProps {
-  status: ProjectStatus;
+  status: TrafficLightStatus;
 }
 
 export function ProjectStatusBadge({ status }: ProjectStatusBadgeProps) {
-  const getVariant = () => {
+  const getStyles = () => {
     switch (status) {
-      case "Completed":
-        return "success";
-      case "In Progress":
-        return "default";
-      case "On Hold":
-        return "warning";
-      case "Not Started":
-        return "secondary";
-      case "Cancelled":
-        return "destructive";
+      case "Green":
+        return "bg-green-500 text-white hover:bg-green-600";
+      case "Yellow":
+        return "bg-yellow-500 text-black hover:bg-yellow-600";
+      case "Red":
+        return "bg-red-500 text-white hover:bg-red-600";
       default:
-        return "secondary";
+        return "";
     }
   };
 
   return (
-    <Badge variant={getVariant() as any}>
+    <Badge className={cn(getStyles())}>
       {status}
     </Badge>
   );

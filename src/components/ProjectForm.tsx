@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
-import { Project, Person, Priority, ProjectStatus } from "@/types";
+import { Project, Person, TrafficLightStatus, InnoPhase, FunctionalArea, CommitmentLevel, ProjectOwnership, ProjectGroup, ProjectCategory, RestaurantArea, BusinessOutcome, RequestedBy, LevelOfEffort } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,17 +34,31 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { samplePeople } from "@/lib/seed-data";
 
+const INNO_PHASES: InnoPhase[] = ["Anticipate", "Understand", "Imagine", "Prototype", "Validate", "Launch"];
+const FUNCTIONAL_AREAS: FunctionalArea[] = ["FOH", "BOH", "SDT", "Generalist", "Leadership"];
+const COMMITMENT_LEVELS: CommitmentLevel[] = ["High", "On Deck", "Backlog"];
+const PROJECT_OWNERSHIPS: ProjectOwnership[] = ["Brand Led", "Design Led", "Design Led | Develop", "Stakeholder Led"];
+const PROJECT_GROUPS: ProjectGroup[] = ["Strategies", "Standards"];
+const PROJECT_CATEGORIES: ProjectCategory[] = ["SOS", "Core", "Liaisons"];
+const BUSINESS_OUTCOMES: BusinessOutcome[] = ["POV", "Strategy", "Standard", "Detail", "Pre-Defined Solution"];
+const REQUESTED_BY: RequestedBy[] = ["Areas", "Regional", "SyOps", "Develop", "Other"];
+
 const projectSchema = z.object({
   title: z.string().min(1, "Project name is required"),
-  division: z.string().min(1, "Division is required"),
-  priority: z.enum(["Low", "Medium", "High"]),
-  status: z.enum(["Not Started", "In Progress", "On Hold", "Completed", "Cancelled"]),
-  info: z.string(),
-  startDate: z.date(),
-  endDate: z.date(),
-}).refine((data) => data.endDate >= data.startDate, {
-  message: "End date must be after start date",
-  path: ["endDate"],
+  status: z.enum(["Green", "Yellow", "Red"]),
+  innoPhase: z.enum(["Anticipate", "Understand", "Imagine", "Prototype", "Validate", "Launch"]).optional(),
+  functionalArea: z.enum(["FOH", "BOH", "SDT", "Generalist", "Leadership"]).optional(),
+  commitmentLevel: z.enum(["High", "On Deck", "Backlog"]).optional(),
+  projectOwnership: z.enum(["Brand Led", "Design Led", "Design Led | Develop", "Stakeholder Led"]).optional(),
+  projectGroup: z.enum(["Strategies", "Standards"]).optional(),
+  category: z.enum(["SOS", "Core", "Liaisons"]).optional(),
+  businessOutcome: z.enum(["POV", "Strategy", "Standard", "Detail", "Pre-Defined Solution"]).optional(),
+  requestedBy: z.enum(["Areas", "Regional", "SyOps", "Develop", "Other"]).optional(),
+  problemToSolve: z.string().optional(),
+  additionalInfo: z.string().optional(),
+  startDate: z.date().optional(),
+  endDate: z.date().optional(),
+  sprintStart: z.string().optional(),
 });
 
 interface ProjectFormProps {
@@ -55,41 +69,37 @@ interface ProjectFormProps {
 }
 
 export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectFormProps) {
-  const [selectedOwners, setSelectedOwners] = useState<Person[]>(project?.owners || []);
-  const [ownerSearchOpen, setOwnerSearchOpen] = useState(false);
+  const [selectedStaffLead, setSelectedStaffLead] = useState<Person | undefined>(project?.staffLead);
+  const [selectedDesignConsultant, setSelectedDesignConsultant] = useState<Person | undefined>(project?.designConsultant);
+  const [staffLeadOpen, setStaffLeadOpen] = useState(false);
+  const [designConsultantOpen, setDesignConsultantOpen] = useState(false);
   
   const form = useForm<z.infer<typeof projectSchema>>({
     resolver: zodResolver(projectSchema),
     defaultValues: {
       title: project?.title || "",
-      division: project?.division || "",
-      priority: project?.priority || "Medium",
-      status: project?.status || "Not Started",
-      info: project?.info || "",
-      startDate: project?.startDate ? new Date(project.startDate) : new Date(),
-      endDate: project?.endDate ? new Date(project.endDate) : new Date(),
+      status: project?.status || "Green",
+      innoPhase: project?.innoPhase,
+      functionalArea: project?.functionalArea,
+      commitmentLevel: project?.commitmentLevel,
+      projectOwnership: project?.projectOwnership,
+      projectGroup: project?.projectGroup,
+      category: project?.category,
+      businessOutcome: project?.businessOutcome,
+      requestedBy: project?.requestedBy,
+      problemToSolve: project?.problemToSolve || "",
+      additionalInfo: project?.additionalInfo || "",
+      startDate: project?.startDate ? new Date(project.startDate) : undefined,
+      endDate: project?.endDate ? new Date(project.endDate) : undefined,
+      sprintStart: project?.sprintStart || "",
     },
   });
   
   const handleSubmit = (data: z.infer<typeof projectSchema>) => {
-    if (selectedOwners.length === 0) {
-      form.setError("title", { message: "At least one owner is required" });
-      return;
-    }
-    
     onSubmit({
       ...data,
-      owners: selectedOwners,
-    });
-  };
-  
-  const toggleOwner = (person: Person) => {
-    setSelectedOwners(prev => {
-      const exists = prev.some(p => p.id === person.id);
-      if (exists) {
-        return prev.filter(p => p.id !== person.id);
-      }
-      return [...prev, person];
+      staffLead: selectedStaffLead,
+      designConsultant: selectedDesignConsultant,
     });
   };
   
@@ -113,24 +123,18 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
           </div>
           
           <div>
-            <Label htmlFor="owners">Owners *</Label>
-            <Popover open={ownerSearchOpen} onOpenChange={setOwnerSearchOpen}>
+            <Label htmlFor="staffLead">Staff Lead</Label>
+            <Popover open={staffLeadOpen} onOpenChange={setStaffLeadOpen}>
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
                   className="w-full justify-start mt-1"
                   type="button"
                 >
-                  {selectedOwners.length > 0 ? (
-                    <div className="flex flex-wrap gap-1">
-                      {selectedOwners.map(owner => (
-                        <Badge key={owner.id} variant="secondary">
-                          {owner.name}
-                        </Badge>
-                      ))}
-                    </div>
+                  {selectedStaffLead ? (
+                    <Badge variant="secondary">{selectedStaffLead.name}</Badge>
                   ) : (
-                    "Select owners..."
+                    "Select staff lead..."
                   )}
                 </Button>
               </PopoverTrigger>
@@ -142,159 +146,316 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
                     {samplePeople.map(person => (
                       <CommandItem
                         key={person.id}
-                        onSelect={() => toggleOwner(person)}
+                        onSelect={() => {
+                          setSelectedStaffLead(person);
+                          setStaffLeadOpen(false);
+                        }}
                       >
-                        <div className="flex items-center gap-2 flex-1">
-                          <PersonChip person={person} showName />
-                          {selectedOwners.some(p => p.id === person.id) && (
-                            <Badge variant="default" className="ml-auto">
-                              Selected
-                            </Badge>
-                          )}
-                        </div>
+                        <PersonChip person={person} showName />
                       </CommandItem>
                     ))}
                   </CommandGroup>
                 </Command>
               </PopoverContent>
             </Popover>
-            {selectedOwners.length === 0 && form.formState.isSubmitted && (
-              <p className="text-sm text-destructive mt-1">
-                At least one owner is required
-              </p>
-            )}
           </div>
           
           <div>
-            <Label htmlFor="division">Division *</Label>
-            <Input
-              id="division"
-              {...form.register("division")}
-              placeholder="e.g., Operations Support Squadron"
-              className="mt-1"
-            />
-            {form.formState.errors.division && (
-              <p className="text-sm text-destructive mt-1">
-                {form.formState.errors.division.message}
-              </p>
-            )}
+            <Label htmlFor="designConsultant">Design Consultant</Label>
+            <Popover open={designConsultantOpen} onOpenChange={setDesignConsultantOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start mt-1"
+                  type="button"
+                >
+                  {selectedDesignConsultant ? (
+                    <Badge variant="secondary">{selectedDesignConsultant.name}</Badge>
+                  ) : (
+                    "Select design consultant..."
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-[400px] p-0">
+                <Command>
+                  <CommandInput placeholder="Search people..." />
+                  <CommandEmpty>No person found.</CommandEmpty>
+                  <CommandGroup>
+                    {samplePeople.map(person => (
+                      <CommandItem
+                        key={person.id}
+                        onSelect={() => {
+                          setSelectedDesignConsultant(person);
+                          setDesignConsultantOpen(false);
+                        }}
+                      >
+                        <PersonChip person={person} showName />
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </Command>
+              </PopoverContent>
+            </Popover>
           </div>
           
-          <div>
-            <Label htmlFor="priority">Priority *</Label>
-            <Select
-              value={form.watch("priority")}
-              onValueChange={(value) => form.setValue("priority", value as Priority)}
-            >
-              <SelectTrigger className="mt-1">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Low">Low</SelectItem>
-                <SelectItem value="Medium">Medium</SelectItem>
-                <SelectItem value="High">High</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="status">Status *</Label>
+              <Select
+                value={form.watch("status")}
+                onValueChange={(value) => form.setValue("status", value as TrafficLightStatus)}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Green">🟢 Green</SelectItem>
+                  <SelectItem value="Yellow">🟡 Yellow</SelectItem>
+                  <SelectItem value="Red">🔴 Red</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div>
+              <Label htmlFor="innoPhase">Inno Phase</Label>
+              <Select
+                value={form.watch("innoPhase") || ""}
+                onValueChange={(value) => form.setValue("innoPhase", value as InnoPhase)}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select phase..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {INNO_PHASES.map(phase => (
+                    <SelectItem key={phase} value={phase}>{phase}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           
-          <div>
-            <Label htmlFor="status">Status *</Label>
-            <Select
-              value={form.watch("status")}
-              onValueChange={(value) => form.setValue("status", value as ProjectStatus)}
-            >
-              <SelectTrigger className="mt-1">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Not Started">Not Started</SelectItem>
-                <SelectItem value="In Progress">In Progress</SelectItem>
-                <SelectItem value="On Hold">On Hold</SelectItem>
-                <SelectItem value="Completed">Completed</SelectItem>
-                <SelectItem value="Cancelled">Cancelled</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="functionalArea">Functional Area</Label>
+              <Select
+                value={form.watch("functionalArea") || ""}
+                onValueChange={(value) => form.setValue("functionalArea", value as FunctionalArea)}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select area..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {FUNCTIONAL_AREAS.map(area => (
+                    <SelectItem key={area} value={area}>{area}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div>
+              <Label htmlFor="commitmentLevel">Commitment</Label>
+              <Select
+                value={form.watch("commitmentLevel") || ""}
+                onValueChange={(value) => form.setValue("commitmentLevel", value as CommitmentLevel)}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select level..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {COMMITMENT_LEVELS.map(level => (
+                    <SelectItem key={level} value={level}>{level}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="projectOwnership">Project Ownership</Label>
+              <Select
+                value={form.watch("projectOwnership") || ""}
+                onValueChange={(value) => form.setValue("projectOwnership", value as ProjectOwnership)}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select ownership..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {PROJECT_OWNERSHIPS.map(ownership => (
+                    <SelectItem key={ownership} value={ownership}>{ownership}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div>
+              <Label htmlFor="projectGroup">Group</Label>
+              <Select
+                value={form.watch("projectGroup") || ""}
+                onValueChange={(value) => form.setValue("projectGroup", value as ProjectGroup)}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select group..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {PROJECT_GROUPS.map(group => (
+                    <SelectItem key={group} value={group}>{group}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </div>
         
         <div className="space-y-4">
-          <div>
-            <Label htmlFor="startDate">Start Date *</Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  className={cn(
-                    "w-full justify-start text-left font-normal mt-1",
-                    !form.watch("startDate") && "text-muted-foreground"
-                  )}
-                  type="button"
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {form.watch("startDate") ? (
-                    format(form.watch("startDate"), "PPP")
-                  ) : (
-                    <span>Pick a date</span>
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <Calendar
-                  mode="single"
-                  selected={form.watch("startDate")}
-                  onSelect={(date) => date && form.setValue("startDate", date)}
-                  initialFocus
-                  className="pointer-events-auto"
-                />
-              </PopoverContent>
-            </Popover>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="category">Category</Label>
+              <Select
+                value={form.watch("category") || ""}
+                onValueChange={(value) => form.setValue("category", value as ProjectCategory)}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select category..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {PROJECT_CATEGORIES.map(cat => (
+                    <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div>
+              <Label htmlFor="businessOutcome">Deliverable</Label>
+              <Select
+                value={form.watch("businessOutcome") || ""}
+                onValueChange={(value) => form.setValue("businessOutcome", value as BusinessOutcome)}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select outcome..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {BUSINESS_OUTCOMES.map(outcome => (
+                    <SelectItem key={outcome} value={outcome}>{outcome}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="requestedBy">Requested By</Label>
+              <Select
+                value={form.watch("requestedBy") || ""}
+                onValueChange={(value) => form.setValue("requestedBy", value as RequestedBy)}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {REQUESTED_BY.map(req => (
+                    <SelectItem key={req} value={req}>{req}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div>
+              <Label htmlFor="sprintStart">Sprint Start</Label>
+              <Input
+                id="sprintStart"
+                {...form.register("sprintStart")}
+                placeholder="e.g., Q1-2025"
+                className="mt-1"
+              />
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="startDate">Start Date</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-full justify-start text-left font-normal mt-1",
+                      !form.watch("startDate") && "text-muted-foreground"
+                    )}
+                    type="button"
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {form.watch("startDate") ? (
+                      format(form.watch("startDate")!, "PPP")
+                    ) : (
+                      <span>Pick a date</span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={form.watch("startDate")}
+                    onSelect={(date) => date && form.setValue("startDate", date)}
+                    initialFocus
+                    className="pointer-events-auto"
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+            
+            <div>
+              <Label htmlFor="endDate">End Date</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-full justify-start text-left font-normal mt-1",
+                      !form.watch("endDate") && "text-muted-foreground"
+                    )}
+                    type="button"
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {form.watch("endDate") ? (
+                      format(form.watch("endDate")!, "PPP")
+                    ) : (
+                      <span>Pick a date</span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={form.watch("endDate")}
+                    onSelect={(date) => date && form.setValue("endDate", date)}
+                    initialFocus
+                    className="pointer-events-auto"
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
           </div>
           
           <div>
-            <Label htmlFor="endDate">End Date *</Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  className={cn(
-                    "w-full justify-start text-left font-normal mt-1",
-                    !form.watch("endDate") && "text-muted-foreground"
-                  )}
-                  type="button"
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {form.watch("endDate") ? (
-                    format(form.watch("endDate"), "PPP")
-                  ) : (
-                    <span>Pick a date</span>
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <Calendar
-                  mode="single"
-                  selected={form.watch("endDate")}
-                  onSelect={(date) => date && form.setValue("endDate", date)}
-                  disabled={(date) => date < form.watch("startDate")}
-                  initialFocus
-                  className="pointer-events-auto"
-                />
-              </PopoverContent>
-            </Popover>
-            {form.formState.errors.endDate && (
-              <p className="text-sm text-destructive mt-1">
-                {form.formState.errors.endDate.message}
-              </p>
-            )}
-          </div>
-          
-          <div>
-            <Label htmlFor="info">Project Information</Label>
+            <Label htmlFor="problemToSolve">Problem to Solve</Label>
             <Textarea
-              id="info"
-              {...form.register("info")}
-              placeholder="Describe the project's intent and goals..."
-              className="mt-1 min-h-[200px]"
+              id="problemToSolve"
+              {...form.register("problemToSolve")}
+              placeholder="Describe the problem this project is solving..."
+              className="mt-1 min-h-[100px]"
+            />
+          </div>
+          
+          <div>
+            <Label htmlFor="additionalInfo">Additional Information</Label>
+            <Textarea
+              id="additionalInfo"
+              {...form.register("additionalInfo")}
+              placeholder="Any additional context or notes..."
+              className="mt-1 min-h-[100px]"
             />
           </div>
         </div>
