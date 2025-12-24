@@ -39,7 +39,9 @@ import { RoleGuard } from "@/components/RoleGuard";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { MilestoneTimeline } from "@/components/MilestoneTimeline";
 import { BudgetCard } from "@/components/BudgetCard";
+import { BudgetForm } from "@/components/BudgetForm";
 import { ResourceAllocation } from "@/components/ResourceAllocation";
+import { ResourceForm } from "@/components/ResourceForm";
 import { AccomplishmentsList } from "@/components/AccomplishmentsList";
 import { ProjectMaterials } from "@/components/ProjectMaterials";
 import { CollaborationNotes } from "@/components/CollaborationNotes";
@@ -53,6 +55,9 @@ export default function ProjectDetail() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [projectFormData, setProjectFormData] = useState<Partial<Project> | null>(null);
+  const [isEditingBudget, setIsEditingBudget] = useState(false);
+  const [isAddingResource, setIsAddingResource] = useState(false);
+  const [editingResourceId, setEditingResourceId] = useState<string | null>(null);
   
   const canEdit = isEditor();
   
@@ -317,21 +322,12 @@ export default function ProjectDetail() {
                   </div>
                 </Card>
                 
-                <div className="space-y-6">
-                  <Card className="p-6">
-                    <h3 className="text-sm font-medium text-muted-foreground mb-2">
-                      Project Information
-                    </h3>
-                    <p className="whitespace-pre-wrap">{project.info || "No information provided"}</p>
-                  </Card>
-                  
-                  <Card className="p-6">
-                    <h3 className="text-sm font-medium text-muted-foreground mb-2">
-                      Barriers / Challenges
-                    </h3>
-                    <p className="whitespace-pre-wrap">{project.barriers || "No barriers identified"}</p>
-                  </Card>
-                </div>
+                <Card className="p-6">
+                  <h3 className="text-sm font-medium text-muted-foreground mb-2">
+                    Project Information
+                  </h3>
+                  <p className="whitespace-pre-wrap">{project.info || "No information provided"}</p>
+                </Card>
               </div>
 
               {/* Accomplishments & Collaboration on Overview */}
@@ -368,8 +364,27 @@ export default function ProjectDetail() {
             </TabsContent>
 
             {/* Budget Tab */}
-            <TabsContent value="budget">
-              {project.budget ? (
+            <TabsContent value="budget" className="space-y-4">
+              <RoleGuard>
+                {!isEditingBudget && (
+                  <div className="flex justify-end">
+                    <Button onClick={() => setIsEditingBudget(true)}>
+                      {project.budget ? "Edit Budget" : "Add Budget"}
+                    </Button>
+                  </div>
+                )}
+              </RoleGuard>
+              
+              {isEditingBudget ? (
+                <BudgetForm
+                  budget={project.budget}
+                  onSave={(budget) => {
+                    updateProjectMutation.mutate({ budget });
+                    setIsEditingBudget(false);
+                  }}
+                  onCancel={() => setIsEditingBudget(false)}
+                />
+              ) : project.budget ? (
                 <BudgetCard budget={project.budget} />
               ) : (
                 <Card className="p-6 text-center text-muted-foreground">
@@ -379,13 +394,60 @@ export default function ProjectDetail() {
             </TabsContent>
 
             {/* Resources Tab */}
-            <TabsContent value="resources">
+            <TabsContent value="resources" className="space-y-4">
+              <RoleGuard>
+                {!isAddingResource && !editingResourceId && (
+                  <div className="flex justify-end">
+                    <Button onClick={() => setIsAddingResource(true)}>
+                      Add Resource
+                    </Button>
+                  </div>
+                )}
+              </RoleGuard>
+              
+              {isAddingResource && (
+                <ResourceForm
+                  onSave={(resource) => {
+                    const newResource = {
+                      ...resource,
+                      id: `resource-${Date.now()}`
+                    };
+                    const updatedResources = [...(project.resourceNeeds || []), newResource];
+                    updateProjectMutation.mutate({ resourceNeeds: updatedResources });
+                    setIsAddingResource(false);
+                  }}
+                  onCancel={() => setIsAddingResource(false)}
+                />
+              )}
+              
               {project.resourceNeeds && project.resourceNeeds.length > 0 ? (
-                <ResourceAllocation resourceNeeds={project.resourceNeeds} />
-              ) : (
+                <ResourceAllocation 
+                  resourceNeeds={project.resourceNeeds}
+                  editable={canEdit}
+                  onEdit={(id) => setEditingResourceId(id)}
+                  onDelete={(id) => {
+                    const updatedResources = project.resourceNeeds?.filter(r => r.id !== id) || [];
+                    updateProjectMutation.mutate({ resourceNeeds: updatedResources });
+                  }}
+                />
+              ) : !isAddingResource && (
                 <Card className="p-6 text-center text-muted-foreground">
                   No resource allocations defined
                 </Card>
+              )}
+              
+              {editingResourceId && (
+                <ResourceForm
+                  resource={project.resourceNeeds?.find(r => r.id === editingResourceId)}
+                  onSave={(resource) => {
+                    const updatedResources = (project.resourceNeeds || []).map(r =>
+                      r.id === editingResourceId ? { ...resource, id: editingResourceId } : r
+                    );
+                    updateProjectMutation.mutate({ resourceNeeds: updatedResources });
+                    setEditingResourceId(null);
+                  }}
+                  onCancel={() => setEditingResourceId(null)}
+                />
               )}
             </TabsContent>
 
