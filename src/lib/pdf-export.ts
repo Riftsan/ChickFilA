@@ -71,13 +71,12 @@ export async function exportProjectToPDF(project: Project) {
   yPos = 52;
   
   // Basic info row
-  doc.text(`Division: ${project.division}`, margin, yPos);
-  doc.text(`Type: ${project.projectType}`, pageWidth / 2, yPos);
-  yPos += 6;
-  
-  // Owners
-  const ownerNames = project.owners.map(o => o.name).join(", ");
-  doc.text(`Owners: ${ownerNames}`, margin, yPos);
+  if (project.functionalArea) {
+    doc.text(`Functional Area: ${project.functionalArea}`, margin, yPos);
+  }
+  if (project.projectOwnership) {
+    doc.text(`Ownership: ${project.projectOwnership}`, pageWidth / 2, yPos);
+  }
   yPos += 6;
   
   // Staff Lead & Design Consultant
@@ -92,22 +91,26 @@ export async function exportProjectToPDF(project: Project) {
   }
   
   // Dates
-  doc.text(`Start: ${format(new Date(project.startDate), "PPP")}`, margin, yPos);
-  doc.text(`End: ${format(new Date(project.endDate), "PPP")}`, pageWidth / 2, yPos);
-  yPos += 6;
+  if (project.startDate && project.endDate) {
+    doc.text(`Start: ${format(new Date(project.startDate), "PPP")}`, margin, yPos);
+    doc.text(`End: ${format(new Date(project.endDate), "PPP")}`, pageWidth / 2, yPos);
+    yPos += 6;
+  }
   
-  // Status and Priority
+  // Status and Commitment
   doc.text(`Status: ${project.status}`, margin, yPos);
-  doc.text(`Priority: ${project.priority}`, pageWidth / 2, yPos);
+  if (project.commitmentLevel) {
+    doc.text(`Commitment: ${project.commitmentLevel}`, pageWidth / 2, yPos);
+  }
   yPos += 6;
   
   // Additional metadata
-  if (project.functionalArea || project.commitmentLevel) {
-    if (project.functionalArea) {
-      doc.text(`Functional Area: ${project.functionalArea}`, margin, yPos);
+  if (project.innoPhase || project.category) {
+    if (project.innoPhase) {
+      doc.text(`Innovation Phase: ${project.innoPhase}`, margin, yPos);
     }
-    if (project.commitmentLevel) {
-      doc.text(`Commitment Level: ${project.commitmentLevel}`, pageWidth / 2, yPos);
+    if (project.category) {
+      doc.text(`Category: ${project.category}`, pageWidth / 2, yPos);
     }
     yPos += 6;
   }
@@ -130,26 +133,26 @@ export async function exportProjectToPDF(project: Project) {
   yPos += 4;
   addDivider();
   
-  // Project Information section
-  if (project.info) {
-    addSectionHeader("Project Information");
+  // Problem to Solve section
+  if (project.problemToSolve) {
+    addSectionHeader("Problem to Solve");
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(...theme.muted);
-    const infoLines = doc.splitTextToSize(project.info, contentWidth);
-    doc.text(infoLines, margin, yPos);
-    yPos += infoLines.length * 5 + 8;
+    const problemLines = doc.splitTextToSize(project.problemToSolve, contentWidth);
+    doc.text(problemLines, margin, yPos);
+    yPos += problemLines.length * 5 + 8;
   }
   
-  // Barriers/Challenges section
-  if (project.barriers) {
-    addSectionHeader("Barriers / Challenges");
+  // Additional Info section
+  if (project.additionalInfo) {
+    addSectionHeader("Additional Information");
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(...theme.muted);
-    const barrierLines = doc.splitTextToSize(project.barriers, contentWidth);
-    doc.text(barrierLines, margin, yPos);
-    yPos += barrierLines.length * 5 + 8;
+    const infoLines = doc.splitTextToSize(project.additionalInfo, contentWidth);
+    doc.text(infoLines, margin, yPos);
+    yPos += infoLines.length * 5 + 8;
   }
   
   // Budget section

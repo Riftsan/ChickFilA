@@ -7,13 +7,31 @@ export interface Person {
   avatar?: string;
 }
 
-export type Priority = "Low" | "Medium" | "High";
-export type ProjectStatus = "Not Started" | "In Progress" | "On Hold" | "Completed" | "Cancelled";
-export type ProjectType = "Generalist" | "Proactive" | "Responsive";
+// Traffic light status (Red/Yellow/Green)
+export type TrafficLightStatus = "Green" | "Yellow" | "Red";
+
+// Innovation Phase
+export type InnoPhase = "Anticipate" | "Understand" | "Imagine" | "Prototype" | "Validate" | "Launch";
+
+// Project ownership type
+export type ProjectOwnership = "Brand Led" | "Design Led" | "Design Led | Develop" | "Stakeholder Led";
+
+// Project grouping
+export type ProjectGroup = "Strategies" | "Standards";
+
+// Category
+export type ProjectCategory = "SOS" | "Core" | "Liaisons";
+
+// Restaurant Areas by Functional Area
+export type FOHArea = "Inside Service" | "Ordering Zone" | "Pick Up Zone" | "Dining Area" | "Play Area" | "Sales Channel";
+export type BOHArea = "Walk-In" | "Assembly" | "Chicken Prep" | "Breakfast" | "Produce Area" | "Warewashing" | "Auxiliary-Service" | "Office & Admin" | "Beverage Zone" | "Dessert + Treat";
+export type SDTArea = "Drive-Thru Lane" | "Exterior Signage" | "Parking" | "Site Layout";
+export type RestaurantArea = FOHArea | BOHArea | SDTArea | "Other";
+
 export type MilestoneStatus = "Not Started" | "In Progress" | "Completed" | "At Risk";
 export type AvailabilityStatus = "green" | "yellow" | "red";
 
-// New types from customer requirements
+// Core types
 export type FunctionalArea = "FOH" | "BOH" | "SDT" | "Generalist" | "Leadership";
 export type CommitmentLevel = "High" | "On Deck" | "Backlog";
 export type BusinessOutcome = "POV" | "Strategy" | "Standard" | "Detail" | "Pre-Defined Solution";
@@ -74,35 +92,41 @@ export interface CollaborationNote {
 export interface Project {
   id: string;
   title: string;
-  projectType: ProjectType;
-  owners: Person[];
-  division: string;
-  priority: Priority;
-  status: ProjectStatus;
-  barriers: string;
-  info: string;
-  startDate: Date;
-  endDate: Date;
-  lastUpdated: Date;
-  // UC2, UC10-UC11: Budget
-  budget?: Budget;
-  // UC7: Accomplishments
-  accomplishments?: Accomplishment[];
-  // UC8-UC9: Milestones
-  milestones?: Milestone[];
-  // UC12-UC13: Resource Needs
-  resourceNeeds?: ResourceNeed[];
-  // UC14-UC15: Materials
-  materials?: ProjectMaterial[];
-  // UC16: Collaboration
-  collaborationNotes?: CollaborationNote[];
-  // New fields from customer requirements
+  // Project ownership/type
+  projectOwnership?: ProjectOwnership;
+  projectGroup?: ProjectGroup;
+  // Innovation phase
+  innoPhase?: InnoPhase;
+  // Traffic light status (Red/Yellow/Green)
+  status: TrafficLightStatus;
+  // Core fields
   functionalArea?: FunctionalArea;
-  commitmentLevel?: CommitmentLevel;
+  restaurantArea?: RestaurantArea;
+  category?: ProjectCategory;
   staffLead?: Person;
   designConsultant?: Person;
-  requestedBy?: RequestedBy;
+  commitmentLevel?: CommitmentLevel;
   businessOutcome?: BusinessOutcome;
+  requestedBy?: RequestedBy;
+  problemToSolve?: string;
+  additionalInfo?: string;
+  // Dates
+  startDate?: Date;
+  endDate?: Date;
+  sprintStart?: string; // e.g., "Q3-2025"
+  lastUpdated: Date;
+  // Budget
+  budget?: Budget;
+  // Accomplishments
+  accomplishments?: Accomplishment[];
+  // Milestones
+  milestones?: Milestone[];
+  // Resource Needs
+  resourceNeeds?: ResourceNeed[];
+  // Materials
+  materials?: ProjectMaterial[];
+  // Collaboration
+  collaborationNotes?: CollaborationNote[];
   levelOfEffort?: LevelOfEffort;
 }
 

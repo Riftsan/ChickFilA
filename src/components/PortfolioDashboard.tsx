@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Project, FunctionalArea, ProjectStatus } from "@/types";
+import { Project, FunctionalArea, TrafficLightStatus } from "@/types";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -10,8 +10,6 @@ import {
   CheckCircle2,
   Clock,
   AlertTriangle,
-  XCircle,
-  Pause,
   Target,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -28,12 +26,10 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
   }, [projects, selectedAreas]);
 
   const stats = useMemo(() => {
-    const statusCounts: Record<ProjectStatus, number> = {
-      "Not Started": 0,
-      "In Progress": 0,
-      "On Hold": 0,
-      "Completed": 0,
-      "Cancelled": 0,
+    const statusCounts: Record<TrafficLightStatus, number> = {
+      "Green": 0,
+      "Yellow": 0,
+      "Red": 0,
     };
 
     let totalBudgeted = 0;
@@ -92,12 +88,10 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
     }).format(value);
   };
 
-  const statusConfig: Record<ProjectStatus, { icon: React.ElementType; color: string; bgColor: string }> = {
-    "Not Started": { icon: Clock, color: "text-muted-foreground", bgColor: "bg-muted" },
-    "In Progress": { icon: TrendingUp, color: "text-primary", bgColor: "bg-primary/10" },
-    "On Hold": { icon: Pause, color: "text-warning", bgColor: "bg-warning/10" },
-    "Completed": { icon: CheckCircle2, color: "text-success", bgColor: "bg-success/10" },
-    "Cancelled": { icon: XCircle, color: "text-destructive", bgColor: "bg-destructive/10" },
+  const statusConfig: Record<TrafficLightStatus, { icon: React.ElementType; color: string; bgColor: string }> = {
+    "Green": { icon: CheckCircle2, color: "text-green-600", bgColor: "bg-green-100" },
+    "Yellow": { icon: AlertTriangle, color: "text-yellow-600", bgColor: "bg-yellow-100" },
+    "Red": { icon: Clock, color: "text-red-600", bgColor: "bg-red-100" },
   };
 
   return (
@@ -118,24 +112,24 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
 
         <Card className="p-4 border-2 hover:shadow-medium transition-shadow">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-success/10">
-              <TrendingUp className="h-5 w-5 text-success" />
+            <div className="p-2 rounded-lg bg-green-100">
+              <TrendingUp className="h-5 w-5 text-green-600" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">In Progress</p>
-              <p className="text-2xl font-bold">{stats.statusCounts["In Progress"]}</p>
+              <p className="text-sm text-muted-foreground">Green Status</p>
+              <p className="text-2xl font-bold">{stats.statusCounts["Green"]}</p>
             </div>
           </div>
         </Card>
 
         <Card className="p-4 border-2 hover:shadow-medium transition-shadow">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-warning/10">
-              <AlertTriangle className="h-5 w-5 text-warning" />
+            <div className="p-2 rounded-lg bg-yellow-100">
+              <AlertTriangle className="h-5 w-5 text-yellow-600" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">On Hold</p>
-              <p className="text-2xl font-bold">{stats.statusCounts["On Hold"]}</p>
+              <p className="text-sm text-muted-foreground">Yellow Status</p>
+              <p className="text-2xl font-bold">{stats.statusCounts["Yellow"]}</p>
             </div>
           </div>
         </Card>
@@ -178,7 +172,7 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
               </div>
               <Progress 
                 value={stats.totalBudgeted > 0 ? (stats.totalCommitted / stats.totalBudgeted) * 100 : 0} 
-                className="h-2 bg-warning/20 [&>div]:bg-warning" 
+                className="h-2 bg-yellow-100 [&>div]:bg-yellow-500" 
               />
             </div>
             
@@ -189,7 +183,7 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
               </div>
               <Progress 
                 value={stats.totalBudgeted > 0 ? (stats.totalActual / stats.totalBudgeted) * 100 : 0} 
-                className="h-2 bg-success/20 [&>div]:bg-success" 
+                className="h-2 bg-green-100 [&>div]:bg-green-500" 
               />
             </div>
           </div>
@@ -202,15 +196,15 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
             <h3 className="text-lg font-semibold">Status Distribution</h3>
           </div>
           
-          <div className="grid grid-cols-2 gap-3">
-            {(Object.entries(stats.statusCounts) as [ProjectStatus, number][]).map(([status, count]) => {
+          <div className="grid grid-cols-3 gap-3">
+            {(Object.entries(stats.statusCounts) as [TrafficLightStatus, number][]).map(([status, count]) => {
               const config = statusConfig[status];
               const Icon = config.icon;
               return (
-                <div key={status} className={cn("flex items-center gap-2 p-2 rounded-lg", config.bgColor)}>
-                  <Icon className={cn("h-4 w-4", config.color)} />
-                  <span className="text-sm flex-1">{status}</span>
-                  <Badge variant="secondary" className="font-bold">{count}</Badge>
+                <div key={status} className={cn("flex flex-col items-center gap-2 p-4 rounded-lg", config.bgColor)}>
+                  <Icon className={cn("h-6 w-6", config.color)} />
+                  <span className="text-2xl font-bold">{count}</span>
+                  <span className="text-sm font-medium">{status}</span>
                 </div>
               );
             })}
@@ -224,12 +218,12 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
         <Card className="p-6 border-2">
           <h3 className="text-lg font-semibold mb-4">Commitment Level</h3>
           <div className="flex gap-4">
-            <div className="flex-1 text-center p-4 rounded-lg bg-success/10 border-2 border-success/20">
-              <p className="text-3xl font-bold text-success">{stats.commitmentLevelCounts.High}</p>
+            <div className="flex-1 text-center p-4 rounded-lg bg-green-100 border-2 border-green-200">
+              <p className="text-3xl font-bold text-green-700">{stats.commitmentLevelCounts.High}</p>
               <p className="text-sm text-muted-foreground mt-1">High</p>
             </div>
-            <div className="flex-1 text-center p-4 rounded-lg bg-warning/10 border-2 border-warning/20">
-              <p className="text-3xl font-bold text-warning">{stats.commitmentLevelCounts["On Deck"]}</p>
+            <div className="flex-1 text-center p-4 rounded-lg bg-yellow-100 border-2 border-yellow-200">
+              <p className="text-3xl font-bold text-yellow-700">{stats.commitmentLevelCounts["On Deck"]}</p>
               <p className="text-sm text-muted-foreground mt-1">On Deck</p>
             </div>
             <div className="flex-1 text-center p-4 rounded-lg bg-muted border-2">

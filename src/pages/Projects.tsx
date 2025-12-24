@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { Plus, Search, Filter, UtensilsCrossed, LayoutDashboard, List, Trash2 } from "lucide-react";
 import { getProjects, deleteProject } from "@/services/project-service";
-import { ProjectStatus, FunctionalArea, CommitmentLevel } from "@/types";
+import { TrafficLightStatus, FunctionalArea, CommitmentLevel } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -39,7 +39,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PriorityBadge } from "@/components/PriorityBadge";
+import { CommitmentBadge } from "@/components/PriorityBadge";
 import { ProjectStatusBadge } from "@/components/ProjectStatusBadge";
 import { PersonChip } from "@/components/PersonChip";
 import EmptyState from "@/components/EmptyState";
@@ -54,10 +54,11 @@ import { cn } from "@/lib/utils";
 
 const FUNCTIONAL_AREAS: FunctionalArea[] = ["FOH", "BOH", "SDT", "Generalist", "Leadership"];
 const COMMITMENT_LEVELS: CommitmentLevel[] = ["High", "On Deck", "Backlog"];
+const STATUS_OPTIONS: TrafficLightStatus[] = ["Green", "Yellow", "Red"];
 
 export default function Projects() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState<ProjectStatus[]>([]);
+  const [statusFilter, setStatusFilter] = useState<TrafficLightStatus[]>([]);
   const [areaFilter, setAreaFilter] = useState<FunctionalArea[]>([]);
   const [commitmentFilter, setCommitmentFilter] = useState<CommitmentLevel[]>([]);
   const [showNewProjectDialog, setShowNewProjectDialog] = useState(false);
@@ -98,7 +99,7 @@ export default function Projects() {
     });
   }, [projects, searchTerm, statusFilter, areaFilter, commitmentFilter]);
   
-  const toggleStatusFilter = (status: ProjectStatus) => {
+  const toggleStatusFilter = (status: TrafficLightStatus) => {
     setStatusFilter(prev =>
       prev.includes(status)
         ? prev.filter(s => s !== status)
@@ -125,15 +126,6 @@ export default function Projects() {
   const handleDeleteProject = () => {
     if (projectToDelete) {
       deleteMutation.mutate(projectToDelete);
-    }
-  };
-
-  const getCommitmentBadgeVariant = (level?: CommitmentLevel) => {
-    switch (level) {
-      case "High": return "default";
-      case "On Deck": return "secondary";
-      case "Backlog": return "outline";
-      default: return "outline";
     }
   };
   
@@ -255,7 +247,7 @@ export default function Projects() {
             <PopoverContent className="w-[200px]">
               <div className="space-y-2">
                 <Label className="text-sm font-semibold">Filter by Status</Label>
-                {(["Not Started", "In Progress", "On Hold", "Completed", "Cancelled"] as ProjectStatus[]).map(status => (
+                {STATUS_OPTIONS.map(status => (
                   <div key={status} className="flex items-center space-x-2">
                     <Checkbox
                       id={status}
@@ -267,7 +259,7 @@ export default function Projects() {
                       htmlFor={status}
                       className="text-sm font-normal cursor-pointer flex-1"
                     >
-                      {status}
+                      {status === "Green" ? "🟢" : status === "Yellow" ? "🟡" : "🔴"} {status}
                     </Label>
                   </div>
                 ))}
@@ -330,13 +322,13 @@ export default function Projects() {
                   <TableHeader>
                     <TableRow className="bg-muted/50 hover:bg-muted/50">
                       <TableHead className="font-bold">Project Name</TableHead>
-                      <TableHead className="font-bold">Area</TableHead>
-                      <TableHead className="font-bold">Commitment</TableHead>
-                      <TableHead className="font-bold">Staff Lead</TableHead>
-                      <TableHead className="font-bold">Priority</TableHead>
+                      <TableHead className="font-bold">Inno Phase</TableHead>
                       <TableHead className="font-bold">Status</TableHead>
-                      <TableHead className="font-bold">Start Date</TableHead>
-                      <TableHead className="font-bold">End Date</TableHead>
+                      <TableHead className="font-bold">Commitment</TableHead>
+                      <TableHead className="font-bold">Functional</TableHead>
+                      <TableHead className="font-bold">Category</TableHead>
+                      <TableHead className="font-bold">Staff Lead</TableHead>
+                      <TableHead className="font-bold">Deliverable</TableHead>
                       <TableHead className="text-center font-bold">Milestones</TableHead>
                       {isEditor && <TableHead className="font-bold w-12"></TableHead>}
                     </TableRow>
@@ -356,6 +348,19 @@ export default function Projects() {
                           </Link>
                         </TableCell>
                         <TableCell>
+                          {project.innoPhase && (
+                            <Badge variant="outline" className="font-medium">
+                              {project.innoPhase}
+                            </Badge>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <ProjectStatusBadge status={project.status} />
+                        </TableCell>
+                        <TableCell>
+                          <CommitmentBadge commitment={project.commitmentLevel} />
+                        </TableCell>
+                        <TableCell>
                           {project.functionalArea && (
                             <Badge variant="outline" className="font-medium">
                               {project.functionalArea}
@@ -363,9 +368,9 @@ export default function Projects() {
                           )}
                         </TableCell>
                         <TableCell>
-                          {project.commitmentLevel && (
-                            <Badge variant={getCommitmentBadgeVariant(project.commitmentLevel)}>
-                              {project.commitmentLevel}
+                          {project.category && (
+                            <Badge variant="secondary">
+                              {project.category}
                             </Badge>
                           )}
                         </TableCell>
@@ -375,16 +380,11 @@ export default function Projects() {
                           )}
                         </TableCell>
                         <TableCell>
-                          <PriorityBadge priority={project.priority} />
-                        </TableCell>
-                        <TableCell>
-                          <ProjectStatusBadge status={project.status} />
-                        </TableCell>
-                        <TableCell className="text-sm">
-                          {format(new Date(project.startDate), "PP")}
-                        </TableCell>
-                        <TableCell className="text-sm">
-                          {format(new Date(project.endDate), "PP")}
+                          {project.businessOutcome && (
+                            <Badge variant="outline">
+                              {project.businessOutcome}
+                            </Badge>
+                          )}
                         </TableCell>
                         <TableCell className="text-center">
                           <Badge variant="outline" className="border-2 font-semibold">
@@ -436,7 +436,7 @@ export default function Projects() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
+            <AlertDialogAction 
               onClick={handleDeleteProject}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >

@@ -88,7 +88,7 @@ export async function scheduleProjectReminders(
       projectTitle: project.title,
       reminderDate: reminderDate.toISOString(),
       daysBeforeEnd: Math.abs(offset),
-      recipients: project.owners.map(o => o.email)
+      recipients: project.staffLead ? [project.staffLead.email] : []
     });
   });
 }
