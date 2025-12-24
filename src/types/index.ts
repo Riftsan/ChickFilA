@@ -14,6 +14,13 @@ export type ProjectType = "Generalist" | "Proactive" | "Responsive";
 export type MilestoneStatus = "Not Started" | "In Progress" | "Completed" | "At Risk";
 export type AvailabilityStatus = "green" | "yellow" | "red";
 
+// New types from customer requirements
+export type FunctionalArea = "FOH" | "BOH" | "SDT" | "Generalist" | "Leadership";
+export type CommitmentLevel = "High" | "On Deck" | "Backlog";
+export type BusinessOutcome = "POV" | "Strategy" | "Standard" | "Detail" | "Pre-Defined Solution";
+export type LevelOfEffort = "High" | "Low";
+export type RequestedBy = "Areas" | "Regional" | "SyOps" | "Develop" | "Other";
+
 // UC8-UC9: Milestones
 export interface Milestone {
   id: string;
@@ -92,6 +99,14 @@ export interface Project {
   materials?: ProjectMaterial[];
   // UC16: Collaboration
   collaborationNotes?: CollaborationNote[];
+  // New fields from customer requirements
+  functionalArea?: FunctionalArea;
+  commitmentLevel?: CommitmentLevel;
+  staffLead?: Person;
+  designConsultant?: Person;
+  requestedBy?: RequestedBy;
+  businessOutcome?: BusinessOutcome;
+  levelOfEffort?: LevelOfEffort;
 }
 
 export interface Task {

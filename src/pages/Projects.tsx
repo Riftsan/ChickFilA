@@ -1,10 +1,10 @@
 import { useState, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
-import { Plus, Search, Filter, UtensilsCrossed } from "lucide-react";
-import { getProjects } from "@/services/project-service";
-import { ProjectStatus } from "@/types";
+import { Plus, Search, Filter, UtensilsCrossed, LayoutDashboard, List, Trash2 } from "lucide-react";
+import { getProjects, deleteProject } from "@/services/project-service";
+import { ProjectStatus, FunctionalArea, CommitmentLevel } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -22,12 +22,23 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PriorityBadge } from "@/components/PriorityBadge";
 import { ProjectStatusBadge } from "@/components/ProjectStatusBadge";
 import { PersonChip } from "@/components/PersonChip";
@@ -35,20 +46,43 @@ import EmptyState from "@/components/EmptyState";
 import { ProjectsTableSkeleton } from "@/components/LoadingSkeleton";
 import { RoleGuard } from "@/components/RoleGuard";
 import { NewProjectWizard } from "@/components/NewProjectWizard";
+import { PortfolioDashboard } from "@/components/PortfolioDashboard";
 import { getCurrentUser } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+
+const FUNCTIONAL_AREAS: FunctionalArea[] = ["FOH", "BOH", "SDT", "Generalist", "Leadership"];
+const COMMITMENT_LEVELS: CommitmentLevel[] = ["High", "On Deck", "Backlog"];
 
 export default function Projects() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<ProjectStatus[]>([]);
+  const [areaFilter, setAreaFilter] = useState<FunctionalArea[]>([]);
+  const [commitmentFilter, setCommitmentFilter] = useState<CommitmentLevel[]>([]);
   const [showNewProjectDialog, setShowNewProjectDialog] = useState(false);
+  const [viewMode, setViewMode] = useState<"dashboard" | "list">("dashboard");
+  const [projectToDelete, setProjectToDelete] = useState<string | null>(null);
   
   const user = getCurrentUser();
   const isEditor = user.role === "Editor";
+  const queryClient = useQueryClient();
   
   const { data: projects, isLoading } = useQuery({
     queryKey: ["projects"],
     queryFn: getProjects,
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteProject,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      toast.success("Project deleted successfully");
+      setProjectToDelete(null);
+    },
+    onError: () => {
+      toast.error("Failed to delete project");
+    },
   });
   
   const filteredProjects = useMemo(() => {
@@ -57,10 +91,12 @@ export default function Projects() {
     return projects.filter(project => {
       const matchesSearch = project.title.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = statusFilter.length === 0 || statusFilter.includes(project.status);
+      const matchesArea = areaFilter.length === 0 || (project.functionalArea && areaFilter.includes(project.functionalArea));
+      const matchesCommitment = commitmentFilter.length === 0 || (project.commitmentLevel && commitmentFilter.includes(project.commitmentLevel));
       
-      return matchesSearch && matchesStatus;
+      return matchesSearch && matchesStatus && matchesArea && matchesCommitment;
     });
-  }, [projects, searchTerm, statusFilter]);
+  }, [projects, searchTerm, statusFilter, areaFilter, commitmentFilter]);
   
   const toggleStatusFilter = (status: ProjectStatus) => {
     setStatusFilter(prev =>
@@ -68,6 +104,37 @@ export default function Projects() {
         ? prev.filter(s => s !== status)
         : [...prev, status]
     );
+  };
+
+  const toggleAreaFilter = (area: FunctionalArea) => {
+    setAreaFilter(prev =>
+      prev.includes(area)
+        ? prev.filter(a => a !== area)
+        : [...prev, area]
+    );
+  };
+
+  const toggleCommitmentFilter = (level: CommitmentLevel) => {
+    setCommitmentFilter(prev =>
+      prev.includes(level)
+        ? prev.filter(l => l !== level)
+        : [...prev, level]
+    );
+  };
+
+  const handleDeleteProject = () => {
+    if (projectToDelete) {
+      deleteMutation.mutate(projectToDelete);
+    }
+  };
+
+  const getCommitmentBadgeVariant = (level?: CommitmentLevel) => {
+    switch (level) {
+      case "High": return "default";
+      case "On Deck": return "secondary";
+      case "Backlog": return "outline";
+      default: return "outline";
+    }
   };
   
   if (isLoading) {
@@ -109,17 +176,70 @@ export default function Projects() {
       </header>
       
       <main className="container mx-auto p-6 animate-fade-in">
-        <div className="flex items-center gap-4 mb-6">
-          <div className="relative flex-1 max-w-md">
+        {/* View Toggle & Filters */}
+        <div className="flex flex-wrap items-center gap-4 mb-6">
+          <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as "dashboard" | "list")}>
+            <TabsList className="border-2">
+              <TabsTrigger value="dashboard" className="gap-2">
+                <LayoutDashboard className="h-4 w-4" />
+                Dashboard
+              </TabsTrigger>
+              <TabsTrigger value="list" className="gap-2">
+                <List className="h-4 w-4" />
+                List View
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+
+          <div className="flex-1" />
+
+          <div className="relative max-w-md">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search projects..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 border-2 focus:border-primary"
+              className="pl-10 border-2 focus:border-primary w-64"
             />
           </div>
           
+          {/* Functional Area Filter */}
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" className="border-2">
+                <Filter className="mr-2 h-4 w-4" />
+                Area
+                {areaFilter.length > 0 && (
+                  <Badge variant="secondary" className="ml-2 bg-primary text-primary-foreground">
+                    {areaFilter.length}
+                  </Badge>
+                )}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-[200px]">
+              <div className="space-y-2">
+                <Label className="text-sm font-semibold">Functional Area</Label>
+                {FUNCTIONAL_AREAS.map(area => (
+                  <div key={area} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`area-${area}`}
+                      checked={areaFilter.includes(area)}
+                      onCheckedChange={() => toggleAreaFilter(area)}
+                      className="border-2 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                    />
+                    <Label
+                      htmlFor={`area-${area}`}
+                      className="text-sm font-normal cursor-pointer flex-1"
+                    >
+                      {area}
+                    </Label>
+                  </div>
+                ))}
+              </div>
+            </PopoverContent>
+          </Popover>
+
+          {/* Status Filter */}
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="outline" className="border-2">
@@ -154,80 +274,145 @@ export default function Projects() {
               </div>
             </PopoverContent>
           </Popover>
-        </div>
-        
-        {filteredProjects.length === 0 ? (
-          <EmptyState
-            type={projects?.length === 0 ? "no-projects" : "no-results"}
-          />
-        ) : (
-          <div className="border-2 rounded-lg overflow-hidden shadow-soft bg-card">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted/50 hover:bg-muted/50">
-                  <TableHead className="font-bold">Project Name</TableHead>
-                  <TableHead className="font-bold">Owners</TableHead>
-                  <TableHead className="font-bold">Division</TableHead>
-                  <TableHead className="font-bold">Priority</TableHead>
-                  <TableHead className="font-bold">Status</TableHead>
-                  <TableHead className="font-bold">Start Date</TableHead>
-                  <TableHead className="font-bold">End Date</TableHead>
-                  <TableHead className="font-bold">Last Updated</TableHead>
-                  <TableHead className="text-center font-bold">Tasks</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredProjects.map(project => (
-                  <TableRow
-                    key={project.id}
-                    className="hover:bg-accent/50 transition-colors cursor-pointer"
-                  >
-                    <TableCell>
-                      <Link
-                        to={`/project/${project.id}`}
-                        className="font-semibold hover:text-primary transition-colors"
-                      >
-                        {project.title}
-                      </Link>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1">
-                        {project.owners.slice(0, 3).map(owner => (
-                          <PersonChip key={owner.id} person={owner} />
-                        ))}
-                        {project.owners.length > 3 && (
-                          <Badge variant="secondary" className="ml-1">
-                            +{project.owners.length - 3}
-                          </Badge>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-sm">{project.division}</TableCell>
-                    <TableCell>
-                      <PriorityBadge priority={project.priority} />
-                    </TableCell>
-                    <TableCell>
-                      <ProjectStatusBadge status={project.status} />
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {format(new Date(project.startDate), "PP")}
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {format(new Date(project.endDate), "PP")}
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
-                      {format(new Date(project.lastUpdated), "PP")}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <Badge variant="outline" className="border-2 font-semibold">
-                        {project.completedTaskCount || 0}/{project.taskCount || 0}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
+
+          {/* Commitment Filter */}
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" className="border-2">
+                <Filter className="mr-2 h-4 w-4" />
+                Commitment
+                {commitmentFilter.length > 0 && (
+                  <Badge variant="secondary" className="ml-2 bg-primary text-primary-foreground">
+                    {commitmentFilter.length}
+                  </Badge>
+                )}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-[200px]">
+              <div className="space-y-2">
+                <Label className="text-sm font-semibold">Commitment Level</Label>
+                {COMMITMENT_LEVELS.map(level => (
+                  <div key={level} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`commitment-${level}`}
+                      checked={commitmentFilter.includes(level)}
+                      onCheckedChange={() => toggleCommitmentFilter(level)}
+                      className="border-2 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                    />
+                    <Label
+                      htmlFor={`commitment-${level}`}
+                      className="text-sm font-normal cursor-pointer flex-1"
+                    >
+                      {level}
+                    </Label>
+                  </div>
                 ))}
-              </TableBody>
-            </Table>
-          </div>
+              </div>
+            </PopoverContent>
+          </Popover>
+        </div>
+
+        {/* Dashboard View */}
+        {viewMode === "dashboard" && projects && (
+          <PortfolioDashboard projects={projects} selectedAreas={areaFilter} />
+        )}
+
+        {/* List View */}
+        {viewMode === "list" && (
+          <>
+            {filteredProjects.length === 0 ? (
+              <EmptyState
+                type={projects?.length === 0 ? "no-projects" : "no-results"}
+              />
+            ) : (
+              <div className="border-2 rounded-lg overflow-hidden shadow-soft bg-card">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-muted/50 hover:bg-muted/50">
+                      <TableHead className="font-bold">Project Name</TableHead>
+                      <TableHead className="font-bold">Area</TableHead>
+                      <TableHead className="font-bold">Commitment</TableHead>
+                      <TableHead className="font-bold">Staff Lead</TableHead>
+                      <TableHead className="font-bold">Priority</TableHead>
+                      <TableHead className="font-bold">Status</TableHead>
+                      <TableHead className="font-bold">Start Date</TableHead>
+                      <TableHead className="font-bold">End Date</TableHead>
+                      <TableHead className="text-center font-bold">Tasks</TableHead>
+                      {isEditor && <TableHead className="font-bold w-12"></TableHead>}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredProjects.map(project => (
+                      <TableRow
+                        key={project.id}
+                        className="hover:bg-accent/50 transition-colors"
+                      >
+                        <TableCell>
+                          <Link
+                            to={`/project/${project.id}`}
+                            className="font-semibold hover:text-primary transition-colors"
+                          >
+                            {project.title}
+                          </Link>
+                        </TableCell>
+                        <TableCell>
+                          {project.functionalArea && (
+                            <Badge variant="outline" className="font-medium">
+                              {project.functionalArea}
+                            </Badge>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {project.commitmentLevel && (
+                            <Badge variant={getCommitmentBadgeVariant(project.commitmentLevel)}>
+                              {project.commitmentLevel}
+                            </Badge>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {project.staffLead && (
+                            <PersonChip person={project.staffLead} />
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <PriorityBadge priority={project.priority} />
+                        </TableCell>
+                        <TableCell>
+                          <ProjectStatusBadge status={project.status} />
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          {format(new Date(project.startDate), "PP")}
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          {format(new Date(project.endDate), "PP")}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <Badge variant="outline" className="border-2 font-semibold">
+                            {project.completedTaskCount || 0}/{project.taskCount || 0}
+                          </Badge>
+                        </TableCell>
+                        {isEditor && (
+                          <TableCell>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setProjectToDelete(project.id);
+                              }}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </TableCell>
+                        )}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </>
         )}
       </main>
       
@@ -239,6 +424,27 @@ export default function Projects() {
           <NewProjectWizard onClose={() => setShowNewProjectDialog(false)} />
         </DialogContent>
       </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!projectToDelete} onOpenChange={() => setProjectToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Project?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the project and all associated tasks.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteProject}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
