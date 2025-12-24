@@ -333,9 +333,18 @@ export default function ProjectDetail() {
                 {project.accomplishments && project.accomplishments.length > 0 && (
                   <AccomplishmentsList accomplishments={project.accomplishments} />
                 )}
-                {project.collaborationNotes && project.collaborationNotes.length > 0 && (
-                  <CollaborationNotes notes={project.collaborationNotes} />
-                )}
+                <CollaborationNotes 
+                  notes={project.collaborationNotes || []}
+                  editable={canEdit}
+                  onAdd={(note) => {
+                    const newNote = {
+                      ...note,
+                      id: `note-${Date.now()}`
+                    };
+                    const updatedNotes = [...(project.collaborationNotes || []), newNote];
+                    updateProjectMutation.mutate({ collaborationNotes: updatedNotes });
+                  }}
+                />
               </div>
             </TabsContent>
 
