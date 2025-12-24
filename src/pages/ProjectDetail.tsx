@@ -391,13 +391,22 @@ export default function ProjectDetail() {
 
             {/* Materials Tab */}
             <TabsContent value="materials">
-              {project.materials && project.materials.length > 0 ? (
-                <ProjectMaterials materials={project.materials} />
-              ) : (
-                <Card className="p-6 text-center text-muted-foreground">
-                  No materials uploaded yet
-                </Card>
-              )}
+              <ProjectMaterials 
+                materials={project.materials || []}
+                editable={canEdit}
+                onAdd={(material) => {
+                  const newMaterial = {
+                    ...material,
+                    id: `material-${Date.now()}`
+                  };
+                  const updatedMaterials = [...(project.materials || []), newMaterial];
+                  updateProjectMutation.mutate({ materials: updatedMaterials });
+                }}
+                onDelete={(id) => {
+                  const updatedMaterials = (project.materials || []).filter(m => m.id !== id);
+                  updateProjectMutation.mutate({ materials: updatedMaterials });
+                }}
+              />
             </TabsContent>
           </Tabs>
         )}
