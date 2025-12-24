@@ -45,6 +45,7 @@ import { ResourceForm } from "@/components/ResourceForm";
 import { AccomplishmentsList } from "@/components/AccomplishmentsList";
 import { ProjectMaterials } from "@/components/ProjectMaterials";
 import { CollaborationNotes } from "@/components/CollaborationNotes";
+import { ProjectCharterOverview } from "@/components/ProjectCharterOverview";
 
 export default function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
@@ -270,65 +271,11 @@ export default function ProjectDetail() {
               <TabsTrigger value="materials">Materials</TabsTrigger>
             </TabsList>
 
-            {/* Overview Tab */}
+            {/* Overview Tab - Charter Style */}
             <TabsContent value="overview" className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card className="p-6 space-y-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    {project.projectOwnership && <Badge variant="outline">{project.projectOwnership}</Badge>}
-                    {project.projectGroup && <Badge variant="secondary">{project.projectGroup}</Badge>}
-                  </div>
-                  
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <h3 className="text-sm font-medium text-muted-foreground">Inno Phase</h3>
-                      <p className="mt-1">{project.innoPhase || "Not set"}</p>
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-medium text-muted-foreground">Functional Area</h3>
-                      <p className="mt-1">{project.functionalArea || "Not set"}</p>
-                    </div>
-                  </div>
-                  
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground">Status</h3>
-                    <div className="mt-1">
-                      <ProjectStatusBadge status={project.status} />
-                    </div>
-                  </div>
-                  
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground">Staff Lead</h3>
-                    <div className="mt-1">
-                      {project.staffLead ? (
-                        <Badge variant="secondary">{project.staffLead.name}</Badge>
-                      ) : (
-                        <span className="text-muted-foreground">Unassigned</span>
-                      )}
-                    </div>
-                  </div>
-                  
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <h3 className="text-sm font-medium text-muted-foreground">Start Date</h3>
-                      <p className="mt-1">{project.startDate ? format(new Date(project.startDate), "PPP") : "Not set"}</p>
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-medium text-muted-foreground">End Date</h3>
-                      <p className="mt-1">{project.endDate ? format(new Date(project.endDate), "PPP") : "Not set"}</p>
-                    </div>
-                  </div>
-                </Card>
-                
-                <Card className="p-6">
-                  <h3 className="text-sm font-medium text-muted-foreground mb-2">
-                    Problem to Solve
-                  </h3>
-                  <p className="whitespace-pre-wrap">{project.problemToSolve || "No description provided"}</p>
-                </Card>
-              </div>
+              <ProjectCharterOverview project={project} />
 
-              {/* Accomplishments & Collaboration on Overview */}
+              {/* Accomplishments & Collaboration */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {project.accomplishments && project.accomplishments.length > 0 && (
                   <AccomplishmentsList accomplishments={project.accomplishments} />

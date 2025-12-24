@@ -1,6 +1,6 @@
 // Seed data for Chick-fil-A Portfolio Management Tool
 
-import { Project, Person, Milestone, Budget, ResourceNeed, Accomplishment, ProjectMaterial, CollaborationNote, FunctionalArea, CommitmentLevel, BusinessOutcome, LevelOfEffort, RequestedBy, TrafficLightStatus, InnoPhase, ProjectCategory, RestaurantArea, ProjectOwnership, ProjectGroup } from "@/types";
+import { Project, Person, Milestone, Budget, ResourceNeed, Accomplishment, ProjectMaterial, CollaborationNote, FunctionalArea, CommitmentLevel, BusinessOutcome, LevelOfEffort, RequestedBy, TrafficLightStatus, InnoPhase, ProjectCategory, RestaurantArea, ProjectOwnership, ProjectGroup, StakeholderEntry } from "@/types";
 
 export const samplePeople: Person[] = [
   { id: "1", name: "Anna Chen", email: "anna.chen@chick-fil-a.com", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=anna" },
@@ -66,19 +66,22 @@ const portfolioNotes: CollaborationNote[] = [
 export const sampleProjects: Project[] = [
   {
     id: "proj-001",
-    title: "Portfolio Management Tool - Phase 1 MVP",
+    title: "Suite of Solutions",
     projectOwnership: "Design Led | Develop",
     projectGroup: "Strategies",
     innoPhase: "Prototype",
     status: "Green",
     functionalArea: "Leadership",
     category: "Core",
-    staffLead: samplePeople[0],
+    staffLead: samplePeople[8], // Halle Hannaford
     designConsultant: samplePeople[7],
+    projectTeamLeader: samplePeople[2], // Todd Rappaport stand-in
+    charterApprover: "Develop Team – Brian Grady",
     commitmentLevel: "High",
     businessOutcome: "Strategy",
     requestedBy: "Develop",
-    problemToSolve: "Architect, design, and deliver a new Portfolio Management Tool to provide visibility into the portfolio of projects for the Restaurant Areas Design team.",
+    strategicFit: "Multiplying Support Center Effectiveness",
+    problemToSolve: "Documenting via the Solution Page Wireframe Template the area principles and standard solution configurations to clarify the intended use, benefits and trade-offs of available design solutions within areas and zones of the restaurants so more informed decisions can be made to optimize ROI for Operators and Inc.",
     additionalInfo: "Using MS Lists as the primary tool with potential Power Platform integration.",
     startDate: new Date("2024-01-15"),
     endDate: new Date("2024-06-30"),
@@ -90,7 +93,28 @@ export const sampleProjects: Project[] = [
     accomplishments: portfolioAccomplishments,
     materials: portfolioMaterials,
     collaborationNotes: portfolioNotes,
-    levelOfEffort: "High"
+    levelOfEffort: "High",
+    designStakeholders: [
+      { person: samplePeople[1], levelOfEffort: "High" }, // Kent Thagard stand-in
+      { person: samplePeople[3], levelOfEffort: "Med" },
+      { person: samplePeople[4], levelOfEffort: "Low" },
+    ],
+    enterpriseStakeholders: [
+      { person: samplePeople[5], levelOfEffort: "High" },
+      { person: samplePeople[6], levelOfEffort: "Med" },
+    ],
+    customerOutcome: {
+      expectedOutcome: "This is a staff resource.",
+      howWeKnow: "N/A"
+    },
+    operatorOutcome: {
+      expectedOutcome: "Operators will receive better consulting from the Support Center, specifically Design, on why & how solutions have been designed for their businesses.",
+      howWeKnow: "Operators with the right configuration of solutions, in each area of the Restaurant, will be equipped deliver on key customer experience metrics."
+    },
+    cfaOutcome: {
+      expectedOutcome: "The Regional Design Team will have better, more accessible insights to make informed decisions when designing New & Existing Restaurants and lead to optimized ROI for Chick-fil-A's investments.",
+      howWeKnow: "Decreased number of Responsive Requests, specifically for existing solutions and standards. Increased confidence from Regional Design team in resources they have for decision making & quality of decisions and guidance they provide."
+    }
   },
   {
     id: "proj-002",
