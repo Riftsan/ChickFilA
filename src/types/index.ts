@@ -33,10 +33,21 @@ export type AvailabilityStatus = "green" | "yellow" | "red";
 
 // Core types
 export type FunctionalArea = "FOH" | "BOH" | "SDT" | "Generalist" | "Leadership";
-export type CommitmentLevel = "High" | "On Deck" | "Backlog";
-export type BusinessOutcome = "POV" | "Strategy" | "Standard" | "Detail" | "Pre-Defined Solution";
+export type CommitmentLevel = "To Be Considered" | "High" | "On Deck" | "Backlog";
+export type BusinessOutcome = "POV" | "Strategy" | "Standard" | "Detail" | "Pre-Defined Solution" | "Consultation";
 export type LevelOfEffort = "High" | "Low";
-export type RequestedBy = "Areas" | "Regional" | "SyOps" | "Develop" | "Other";
+export type RequestedBy = "Design Consultant" | "Project Leader" | "Design Development Leadership" | "Design Operations" | "External Partner" | "Other";
+
+// Invoice tracking for budget
+export interface InvoiceEntry {
+  id: string;
+  invoiceNumber: string;
+  amount: number;
+  description?: string;
+  project?: string; // what the invoice was for
+  date: Date;
+  addedBy: Person;
+}
 
 // UC8-UC9: Milestones
 export interface Milestone {
@@ -52,6 +63,7 @@ export interface Budget {
   budgeted: number;
   committed: number;
   actual: number;
+  invoices?: InvoiceEntry[];
 }
 
 // Stakeholder with level of effort
@@ -117,12 +129,17 @@ export interface Project {
   category?: ProjectCategory;
   staffLead?: Person;
   designConsultant?: Person;
+  // Supporting team members (can have multiple from different areas)
+  supportingTeamMembers?: Person[];
   commitmentLevel?: CommitmentLevel;
   businessOutcome?: BusinessOutcome;
   requestedBy?: RequestedBy;
+  // Person who made the request (if applicable)
+  requesterPerson?: Person;
   problemToSolve?: string;
   additionalInfo?: string;
   // Dates
+  requestDate?: Date; // When the request came in
   startDate?: Date;
   endDate?: Date;
   sprintStart?: string; // e.g., "Q3-2025"

@@ -36,26 +36,27 @@ import { samplePeople } from "@/lib/seed-data";
 
 const INNO_PHASES: InnoPhase[] = ["Anticipate", "Understand", "Imagine", "Prototype", "Validate", "Launch"];
 const FUNCTIONAL_AREAS: FunctionalArea[] = ["FOH", "BOH", "SDT", "Generalist", "Leadership"];
-const COMMITMENT_LEVELS: CommitmentLevel[] = ["High", "On Deck", "Backlog"];
+const COMMITMENT_LEVELS: CommitmentLevel[] = ["To Be Considered", "High", "On Deck", "Backlog"];
 const PROJECT_OWNERSHIPS: ProjectOwnership[] = ["Brand Led", "Design Led", "Design Led | Develop", "Stakeholder Led"];
 const PROJECT_GROUPS: ProjectGroup[] = ["Strategies", "Standards"];
 const PROJECT_CATEGORIES: ProjectCategory[] = ["SOS", "Core", "Liaisons"];
-const BUSINESS_OUTCOMES: BusinessOutcome[] = ["POV", "Strategy", "Standard", "Detail", "Pre-Defined Solution"];
-const REQUESTED_BY: RequestedBy[] = ["Areas", "Regional", "SyOps", "Develop", "Other"];
+const BUSINESS_OUTCOMES: BusinessOutcome[] = ["POV", "Strategy", "Standard", "Detail", "Pre-Defined Solution", "Consultation"];
+const REQUESTED_BY: RequestedBy[] = ["Design Consultant", "Project Leader", "Design Development Leadership", "Design Operations", "External Partner", "Other"];
 
 const projectSchema = z.object({
   title: z.string().min(1, "Project name is required"),
   status: z.enum(["Green", "Yellow", "Red"]),
   innoPhase: z.enum(["Anticipate", "Understand", "Imagine", "Prototype", "Validate", "Launch"]).optional(),
   functionalArea: z.enum(["FOH", "BOH", "SDT", "Generalist", "Leadership"]).optional(),
-  commitmentLevel: z.enum(["High", "On Deck", "Backlog"]).optional(),
+  commitmentLevel: z.enum(["To Be Considered", "High", "On Deck", "Backlog"]).optional(),
   projectOwnership: z.enum(["Brand Led", "Design Led", "Design Led | Develop", "Stakeholder Led"]).optional(),
   projectGroup: z.enum(["Strategies", "Standards"]).optional(),
   category: z.enum(["SOS", "Core", "Liaisons"]).optional(),
-  businessOutcome: z.enum(["POV", "Strategy", "Standard", "Detail", "Pre-Defined Solution"]).optional(),
-  requestedBy: z.enum(["Areas", "Regional", "SyOps", "Develop", "Other"]).optional(),
+  businessOutcome: z.enum(["POV", "Strategy", "Standard", "Detail", "Pre-Defined Solution", "Consultation"]).optional(),
+  requestedBy: z.enum(["Design Consultant", "Project Leader", "Design Development Leadership", "Design Operations", "External Partner", "Other"]).optional(),
   problemToSolve: z.string().optional(),
   additionalInfo: z.string().optional(),
+  requestDate: z.date().optional(),
   startDate: z.date().optional(),
   endDate: z.date().optional(),
   sprintStart: z.string().optional(),
@@ -81,7 +82,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
       status: project?.status || "Green",
       innoPhase: project?.innoPhase,
       functionalArea: project?.functionalArea,
-      commitmentLevel: project?.commitmentLevel,
+      commitmentLevel: project?.commitmentLevel || "To Be Considered",
       projectOwnership: project?.projectOwnership,
       projectGroup: project?.projectGroup,
       category: project?.category,
@@ -89,6 +90,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
       requestedBy: project?.requestedBy,
       problemToSolve: project?.problemToSolve || "",
       additionalInfo: project?.additionalInfo || "",
+      requestDate: project?.requestDate ? new Date(project.requestDate) : new Date(),
       startDate: project?.startDate ? new Date(project.startDate) : undefined,
       endDate: project?.endDate ? new Date(project.endDate) : undefined,
       sprintStart: project?.sprintStart || "",
@@ -373,7 +375,39 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
             </div>
           </div>
           
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <Label htmlFor="requestDate">Request Date</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-full justify-start text-left font-normal mt-1",
+                      !form.watch("requestDate") && "text-muted-foreground"
+                    )}
+                    type="button"
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {form.watch("requestDate") ? (
+                      format(form.watch("requestDate")!, "PPP")
+                    ) : (
+                      <span>Pick a date</span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={form.watch("requestDate")}
+                    onSelect={(date) => date && form.setValue("requestDate", date)}
+                    initialFocus
+                    className="pointer-events-auto"
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+            
             <div>
               <Label htmlFor="startDate">Start Date</Label>
               <Popover>

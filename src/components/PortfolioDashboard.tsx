@@ -11,6 +11,8 @@ import {
   Clock,
   AlertTriangle,
   Target,
+  Inbox,
+  CalendarPlus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -52,10 +54,26 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
     });
 
     const commitmentLevelCounts = {
+      "To Be Considered": filteredProjects.filter(p => p.commitmentLevel === "To Be Considered").length,
       High: filteredProjects.filter(p => p.commitmentLevel === "High").length,
       "On Deck": filteredProjects.filter(p => p.commitmentLevel === "On Deck").length,
       Backlog: filteredProjects.filter(p => p.commitmentLevel === "Backlog").length,
     };
+
+    // New requests in last 7 days and last 30 days
+    const now = new Date();
+    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    
+    const newRequestsThisWeek = filteredProjects.filter(p => {
+      const requestDate = p.requestDate ? new Date(p.requestDate) : null;
+      return requestDate && requestDate >= sevenDaysAgo;
+    }).length;
+    
+    const newRequestsThisMonth = filteredProjects.filter(p => {
+      const requestDate = p.requestDate ? new Date(p.requestDate) : null;
+      return requestDate && requestDate >= thirtyDaysAgo;
+    }).length;
 
     const functionalAreaCounts = {
       FOH: projects.filter(p => p.functionalArea === "FOH").length,
@@ -76,6 +94,8 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
       commitmentLevelCounts,
       functionalAreaCounts,
       projectCount: filteredProjects.length,
+      newRequestsThisWeek,
+      newRequestsThisMonth,
     };
   }, [filteredProjects, projects]);
 
@@ -97,15 +117,39 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
   return (
     <div className="space-y-6 animate-fade-in">
       {/* KPI Cards Row */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         <Card className="p-4 border-2 hover:shadow-medium transition-shadow">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-primary/10">
               <BarChart3 className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Total Projects</p>
+              <p className="text-xs text-muted-foreground">Total</p>
               <p className="text-2xl font-bold">{stats.projectCount}</p>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-4 border-2 hover:shadow-medium transition-shadow bg-blue-50">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-blue-100">
+              <Inbox className="h-5 w-5 text-blue-600" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">To Be Considered</p>
+              <p className="text-2xl font-bold text-blue-700">{stats.commitmentLevelCounts["To Be Considered"]}</p>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-4 border-2 hover:shadow-medium transition-shadow">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-purple-100">
+              <CalendarPlus className="h-5 w-5 text-purple-600" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">New This Week</p>
+              <p className="text-2xl font-bold text-purple-700">{stats.newRequestsThisWeek}</p>
             </div>
           </div>
         </Card>
@@ -116,7 +160,7 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
               <TrendingUp className="h-5 w-5 text-green-600" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Green Status</p>
+              <p className="text-xs text-muted-foreground">Green</p>
               <p className="text-2xl font-bold">{stats.statusCounts["Green"]}</p>
             </div>
           </div>
@@ -128,7 +172,7 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
               <AlertTriangle className="h-5 w-5 text-yellow-600" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Yellow Status</p>
+              <p className="text-xs text-muted-foreground">Yellow</p>
               <p className="text-2xl font-bold">{stats.statusCounts["Yellow"]}</p>
             </div>
           </div>
@@ -136,12 +180,12 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
 
         <Card className="p-4 border-2 hover:shadow-medium transition-shadow">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary/10">
-              <Target className="h-5 w-5 text-primary" />
+            <div className="p-2 rounded-lg bg-red-100">
+              <Clock className="h-5 w-5 text-red-600" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Milestones</p>
-              <p className="text-2xl font-bold">{stats.completedMilestones}/{stats.totalMilestones}</p>
+              <p className="text-xs text-muted-foreground">Red</p>
+              <p className="text-2xl font-bold">{stats.statusCounts["Red"]}</p>
             </div>
           </div>
         </Card>
@@ -217,18 +261,22 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
         {/* Commitment Level */}
         <Card className="p-6 border-2">
           <h3 className="text-lg font-semibold mb-4">Commitment Level</h3>
-          <div className="flex gap-4">
-            <div className="flex-1 text-center p-4 rounded-lg bg-green-100 border-2 border-green-200">
-              <p className="text-3xl font-bold text-green-700">{stats.commitmentLevelCounts.High}</p>
-              <p className="text-sm text-muted-foreground mt-1">High</p>
+          <div className="flex gap-3 flex-wrap">
+            <div className="flex-1 min-w-[80px] text-center p-4 rounded-lg bg-blue-100 border-2 border-blue-200">
+              <p className="text-2xl font-bold text-blue-700">{stats.commitmentLevelCounts["To Be Considered"]}</p>
+              <p className="text-xs text-muted-foreground mt-1">To Be Considered</p>
             </div>
-            <div className="flex-1 text-center p-4 rounded-lg bg-yellow-100 border-2 border-yellow-200">
-              <p className="text-3xl font-bold text-yellow-700">{stats.commitmentLevelCounts["On Deck"]}</p>
-              <p className="text-sm text-muted-foreground mt-1">On Deck</p>
+            <div className="flex-1 min-w-[80px] text-center p-4 rounded-lg bg-green-100 border-2 border-green-200">
+              <p className="text-2xl font-bold text-green-700">{stats.commitmentLevelCounts.High}</p>
+              <p className="text-xs text-muted-foreground mt-1">High</p>
             </div>
-            <div className="flex-1 text-center p-4 rounded-lg bg-muted border-2">
-              <p className="text-3xl font-bold">{stats.commitmentLevelCounts.Backlog}</p>
-              <p className="text-sm text-muted-foreground mt-1">Backlog</p>
+            <div className="flex-1 min-w-[80px] text-center p-4 rounded-lg bg-yellow-100 border-2 border-yellow-200">
+              <p className="text-2xl font-bold text-yellow-700">{stats.commitmentLevelCounts["On Deck"]}</p>
+              <p className="text-xs text-muted-foreground mt-1">On Deck</p>
+            </div>
+            <div className="flex-1 min-w-[80px] text-center p-4 rounded-lg bg-muted border-2">
+              <p className="text-2xl font-bold">{stats.commitmentLevelCounts.Backlog}</p>
+              <p className="text-xs text-muted-foreground mt-1">Backlog</p>
             </div>
           </div>
         </Card>
