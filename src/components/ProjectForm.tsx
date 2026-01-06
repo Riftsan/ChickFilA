@@ -53,7 +53,7 @@ const ASSESSMENT_VALIDATIONS: AssessmentValidation[] = ["Yes", "No"];
 
 // Field help text descriptions
 const FIELD_HELP: Record<string, string> = {
-  title: "The name that will identify this project across all views and reports.",
+  title: "The name that will identify this request across all views and reports.",
   staffLead: "The primary team member responsible for day-to-day project management.",
   designConsultant: "The design team member providing consultation and creative direction.",
   status: "Traffic light indicator showing current project health: Green (on track), Yellow (at risk), Red (blocked).",
@@ -93,7 +93,7 @@ const FieldLabel = ({ htmlFor, label, required = false }: { htmlFor: string; lab
 );
 
 const createProjectSchema = (isEditing: boolean) => z.object({
-  title: z.string().min(1, "Project name is required"),
+  title: z.string().min(1, "Request name is required"),
   status: z.enum(["Green", "Yellow", "Red"]).optional(),
   innoPhase: z.enum(["Anticipate", "Understand", "Imagine", "Prototype", "Validate", "Launch"]).optional(),
   functionalArea: isEditing 
@@ -170,11 +170,11 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
       <div className="grid grid-cols-2 gap-6">
         <div className="space-y-4">
           <div>
-            <FieldLabel htmlFor="title" label="Project Name" required />
+            <FieldLabel htmlFor="title" label="Request Name" required />
             <Input
               id="title"
               {...form.register("title")}
-              placeholder="Enter project name"
+              placeholder="Enter request name"
               className="mt-1"
             />
             {form.formState.errors.title && (
@@ -617,7 +617,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
           Cancel
         </Button>
         <Button type="submit" disabled={isLoading}>
-          {isLoading ? "Saving..." : project ? "Update Project" : "Create Project"}
+          {isLoading ? "Saving..." : project ? "Update Request" : "Create Request"}
         </Button>
       </div>
     </form>

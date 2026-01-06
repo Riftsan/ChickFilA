@@ -160,7 +160,7 @@ export default function Projects() {
                 className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 font-semibold"
               >
                 <Plus className="mr-2 h-4 w-4" />
-                New Project
+                New Request
               </Button>
             </RoleGuard>
           </div>
@@ -421,7 +421,7 @@ export default function Projects() {
       <Dialog open={showNewProjectDialog} onOpenChange={setShowNewProjectDialog}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold">Create New Project</DialogTitle>
+            <DialogTitle className="text-xl font-bold">Create New Request</DialogTitle>
           </DialogHeader>
           <NewProjectWizard onClose={() => setShowNewProjectDialog(false)} />
         </DialogContent>
