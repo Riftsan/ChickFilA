@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
-import { Project, Person, TrafficLightStatus, InnoPhase, FunctionalArea, CommitmentLevel, ProjectOwnership, ProjectGroup, ProjectCategory, RestaurantArea, BusinessOutcome, RequestedBy, LevelOfEffort } from "@/types";
+import { Project, Person, TrafficLightStatus, InnoPhase, FunctionalArea, CommitmentLevel, ProjectOwnership, ProjectGroup, ProjectCategory, RestaurantArea, BusinessOutcome, RequestedBy, LevelOfEffort, Sponsor, AssessmentValidation } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -42,6 +42,8 @@ const PROJECT_GROUPS: ProjectGroup[] = ["Strategies", "Standards"];
 const PROJECT_CATEGORIES: ProjectCategory[] = ["SOS", "Core", "Liaisons"];
 const BUSINESS_OUTCOMES: BusinessOutcome[] = ["POV", "Strategy", "Standard", "Detail", "Pre-Defined Solution", "Consultation"];
 const REQUESTED_BY: RequestedBy[] = ["Design Consultant", "Project Leader", "Design Development Leadership", "Design Operations", "External Partner", "Other"];
+const SPONSORS: Sponsor[] = ["Design Leadership", "Develop Leadership"];
+const ASSESSMENT_VALIDATIONS: AssessmentValidation[] = ["Yes", "No"];
 
 const projectSchema = z.object({
   title: z.string().min(1, "Project name is required"),
@@ -56,6 +58,8 @@ const projectSchema = z.object({
   requestedBy: z.enum(["Design Consultant", "Project Leader", "Design Development Leadership", "Design Operations", "External Partner", "Other"]).optional(),
   problemToSolve: z.string().optional(),
   additionalInfo: z.string().optional(),
+  sponsor: z.enum(["Design Leadership", "Develop Leadership"]).optional(),
+  assessmentValidation: z.enum(["Yes", "No"]).optional(),
   requestDate: z.date().optional(),
   startDate: z.date().optional(),
   endDate: z.date().optional(),
@@ -90,6 +94,8 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
       requestedBy: project?.requestedBy,
       problemToSolve: project?.problemToSolve || "",
       additionalInfo: project?.additionalInfo || "",
+      sponsor: project?.sponsor,
+      assessmentValidation: project?.assessmentValidation,
       requestDate: project?.requestDate ? new Date(project.requestDate) : new Date(),
       startDate: project?.startDate ? new Date(project.startDate) : undefined,
       endDate: project?.endDate ? new Date(project.endDate) : undefined,
@@ -372,6 +378,42 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
                 placeholder="e.g., Q1-2025"
                 className="mt-1"
               />
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="sponsor">Sponsor</Label>
+              <Select
+                value={form.watch("sponsor") || ""}
+                onValueChange={(value) => form.setValue("sponsor", value as Sponsor)}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select sponsor..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {SPONSORS.map(sponsor => (
+                    <SelectItem key={sponsor} value={sponsor}>{sponsor}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div>
+              <Label htmlFor="assessmentValidation">Assessment & Validation Needed</Label>
+              <Select
+                value={form.watch("assessmentValidation") || ""}
+                onValueChange={(value) => form.setValue("assessmentValidation", value as AssessmentValidation)}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {ASSESSMENT_VALIDATIONS.map(val => (
+                    <SelectItem key={val} value={val}>{val}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
           
