@@ -352,24 +352,36 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
             </div>
           </div>
           
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="requestedBy">Requested By</Label>
-              <Select
-                value={form.watch("requestedBy") || ""}
-                onValueChange={(value) => form.setValue("requestedBy", value as RequestedBy)}
-              >
-                <SelectTrigger className="mt-1">
-                  <SelectValue placeholder="Select..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {REQUESTED_BY.map(req => (
-                    <SelectItem key={req} value={req}>{req}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          {project ? (
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="requestedBy">Requested By</Label>
+                <Select
+                  value={form.watch("requestedBy") || ""}
+                  onValueChange={(value) => form.setValue("requestedBy", value as RequestedBy)}
+                >
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="Select..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {REQUESTED_BY.map(req => (
+                      <SelectItem key={req} value={req}>{req}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div>
+                <Label htmlFor="sprintStart">Sprint Start</Label>
+                <Input
+                  id="sprintStart"
+                  {...form.register("sprintStart")}
+                  placeholder="e.g., Q1-2025"
+                  className="mt-1"
+                />
+              </div>
             </div>
-            
+          ) : (
             <div>
               <Label htmlFor="sprintStart">Sprint Start</Label>
               <Input
@@ -379,7 +391,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
                 className="mt-1"
               />
             </div>
-          </div>
+          )}
           
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -417,103 +429,105 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
             </div>
           </div>
           
-          <div className="grid grid-cols-3 gap-4">
-            <div>
-              <Label htmlFor="requestDate">Request Date</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full justify-start text-left font-normal mt-1",
-                      !form.watch("requestDate") && "text-muted-foreground"
-                    )}
-                    type="button"
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {form.watch("requestDate") ? (
-                      format(form.watch("requestDate")!, "PPP")
-                    ) : (
-                      <span>Pick a date</span>
-                    )}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={form.watch("requestDate")}
-                    onSelect={(date) => date && form.setValue("requestDate", date)}
-                    initialFocus
-                    className="pointer-events-auto"
-                  />
-                </PopoverContent>
-              </Popover>
+          {project && (
+            <div className="grid grid-cols-3 gap-4">
+              <div>
+                <Label htmlFor="requestDate">Request Date</Label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-full justify-start text-left font-normal mt-1",
+                        !form.watch("requestDate") && "text-muted-foreground"
+                      )}
+                      type="button"
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {form.watch("requestDate") ? (
+                        format(form.watch("requestDate")!, "PPP")
+                      ) : (
+                        <span>Pick a date</span>
+                      )}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={form.watch("requestDate")}
+                      onSelect={(date) => date && form.setValue("requestDate", date)}
+                      initialFocus
+                      className="pointer-events-auto"
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+              
+              <div>
+                <Label htmlFor="startDate">Start Date</Label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-full justify-start text-left font-normal mt-1",
+                        !form.watch("startDate") && "text-muted-foreground"
+                      )}
+                      type="button"
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {form.watch("startDate") ? (
+                        format(form.watch("startDate")!, "PPP")
+                      ) : (
+                        <span>Pick a date</span>
+                      )}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={form.watch("startDate")}
+                      onSelect={(date) => date && form.setValue("startDate", date)}
+                      initialFocus
+                      className="pointer-events-auto"
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+              
+              <div>
+                <Label htmlFor="endDate">End Date</Label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-full justify-start text-left font-normal mt-1",
+                        !form.watch("endDate") && "text-muted-foreground"
+                      )}
+                      type="button"
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {form.watch("endDate") ? (
+                        format(form.watch("endDate")!, "PPP")
+                      ) : (
+                        <span>Pick a date</span>
+                      )}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={form.watch("endDate")}
+                      onSelect={(date) => date && form.setValue("endDate", date)}
+                      initialFocus
+                      className="pointer-events-auto"
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
             </div>
-            
-            <div>
-              <Label htmlFor="startDate">Start Date</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full justify-start text-left font-normal mt-1",
-                      !form.watch("startDate") && "text-muted-foreground"
-                    )}
-                    type="button"
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {form.watch("startDate") ? (
-                      format(form.watch("startDate")!, "PPP")
-                    ) : (
-                      <span>Pick a date</span>
-                    )}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={form.watch("startDate")}
-                    onSelect={(date) => date && form.setValue("startDate", date)}
-                    initialFocus
-                    className="pointer-events-auto"
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-            
-            <div>
-              <Label htmlFor="endDate">End Date</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full justify-start text-left font-normal mt-1",
-                      !form.watch("endDate") && "text-muted-foreground"
-                    )}
-                    type="button"
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {form.watch("endDate") ? (
-                      format(form.watch("endDate")!, "PPP")
-                    ) : (
-                      <span>Pick a date</span>
-                    )}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={form.watch("endDate")}
-                    onSelect={(date) => date && form.setValue("endDate", date)}
-                    initialFocus
-                    className="pointer-events-auto"
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-          </div>
+          )}
           
           <div>
             <Label htmlFor="problemToSolve">Problem to Solve</Label>
