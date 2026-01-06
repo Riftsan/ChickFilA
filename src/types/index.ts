@@ -159,6 +159,7 @@ export interface Project {
   sprintStart?: string; // e.g., "Q3-2025"
   lastUpdated: Date;
   // Budget
+  requiresBudget?: boolean;
   budget?: Budget;
   // Accomplishments
   accomplishments?: Accomplishment[];

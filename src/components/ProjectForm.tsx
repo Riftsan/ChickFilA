@@ -130,6 +130,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
   const [staffLeadOpen, setStaffLeadOpen] = useState(false);
   const [designConsultantOpen, setDesignConsultantOpen] = useState(false);
   const [staffLeadError, setStaffLeadError] = useState<string | null>(null);
+  const [requiresBudget, setRequiresBudget] = useState<boolean>(project?.requiresBudget ?? false);
   
   const isEditing = !!project;
   const projectSchema = createProjectSchema(isEditing);
@@ -174,6 +175,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
       designConsultant: selectedDesignConsultant,
       // Default commitment to "To Be Considered" for new projects
       commitmentLevel: isEditing ? data.commitmentLevel : "To Be Considered",
+      requiresBudget,
     });
   };
   
@@ -354,6 +356,32 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
                 </Select>
               </div>
             )}
+            
+            <div>
+              <FieldLabel htmlFor="requiresBudget" label="Does this request require budget?" />
+              <div className="flex items-center gap-4 mt-2">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="requiresBudget"
+                    checked={requiresBudget === true}
+                    onChange={() => setRequiresBudget(true)}
+                    className="w-4 h-4 text-primary"
+                  />
+                  <span className="text-sm">Yes</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="requiresBudget"
+                    checked={requiresBudget === false}
+                    onChange={() => setRequiresBudget(false)}
+                    className="w-4 h-4 text-primary"
+                  />
+                  <span className="text-sm">No</span>
+                </label>
+              </div>
+            </div>
           </div>
           
           <div className="grid grid-cols-2 gap-4">
