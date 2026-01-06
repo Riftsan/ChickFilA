@@ -129,6 +129,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
   const [selectedDesignConsultant, setSelectedDesignConsultant] = useState<Person | undefined>(project?.designConsultant);
   const [staffLeadOpen, setStaffLeadOpen] = useState(false);
   const [designConsultantOpen, setDesignConsultantOpen] = useState(false);
+  const [staffLeadError, setStaffLeadError] = useState<string | null>(null);
   
   const isEditing = !!project;
   const projectSchema = createProjectSchema(isEditing);
@@ -160,6 +161,13 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
   });
   
   const handleSubmit = (data: z.infer<typeof projectSchema>) => {
+    // Validate staff lead for editing
+    if (isEditing && !selectedStaffLead) {
+      setStaffLeadError("Staff lead is required");
+      return;
+    }
+    setStaffLeadError(null);
+    
     onSubmit({
       ...data,
       staffLead: selectedStaffLead,
@@ -187,7 +195,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
           </div>
           
           <div>
-            <FieldLabel htmlFor="staffLead" label="Staff Lead" />
+            <FieldLabel htmlFor="staffLead" label="Staff Lead" required={isEditing} />
             <Popover open={staffLeadOpen} onOpenChange={setStaffLeadOpen}>
               <PopoverTrigger asChild>
                 <Button
@@ -222,6 +230,9 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
                 </Command>
               </PopoverContent>
             </Popover>
+            {staffLeadError && (
+              <p className="text-sm text-destructive mt-1">{staffLeadError}</p>
+            )}
           </div>
           
           <div>
