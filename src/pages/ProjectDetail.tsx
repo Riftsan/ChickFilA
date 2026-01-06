@@ -156,7 +156,6 @@ export default function ProjectDetail() {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success("Request rejected");
       setRejectReason("");
-      navigate("/");
     },
     onError: () => {
       toast.error("Failed to reject request");
