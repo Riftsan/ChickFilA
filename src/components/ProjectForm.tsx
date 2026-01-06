@@ -3,7 +3,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { format } from "date-fns";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, HelpCircle } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Project, Person, TrafficLightStatus, InnoPhase, FunctionalArea, CommitmentLevel, ProjectOwnership, ProjectGroup, ProjectCategory, RestaurantArea, BusinessOutcome, RequestedBy, LevelOfEffort, Sponsor, AssessmentValidation } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,18 +51,63 @@ const REQUESTED_BY: RequestedBy[] = ["Design Consultant", "Project Leader", "Des
 const SPONSORS: Sponsor[] = ["Design Leadership", "Develop Leadership"];
 const ASSESSMENT_VALIDATIONS: AssessmentValidation[] = ["Yes", "No"];
 
-const projectSchema = z.object({
+// Field help text descriptions
+const FIELD_HELP: Record<string, string> = {
+  title: "The name that will identify this project across all views and reports.",
+  staffLead: "The primary team member responsible for day-to-day project management.",
+  designConsultant: "The design team member providing consultation and creative direction.",
+  status: "Traffic light indicator showing current project health: Green (on track), Yellow (at risk), Red (blocked).",
+  innoPhase: "The innovation framework phase: Anticipate, Understand, Imagine, Prototype, Validate, or Launch.",
+  functionalArea: "The restaurant area this project impacts: FOH (Front of House), BOH (Back of House), SDT, Generalist, or Leadership.",
+  commitmentLevel: "Priority level: High Priority (active work), On-Deck (next up), or Backlog (future consideration).",
+  projectOwnership: "Who leads the project: Brand Led, Design Led, Design Led | Develop, or Stakeholder Led.",
+  projectGroup: "Whether this falls under Strategies or Standards.",
+  category: "Project classification: SOS (Speed of Service), Core, or Liaisons.",
+  businessOutcome: "Expected deliverable type: POV, Strategy, Standard, Detail, Pre-Defined Solution, or Consultation.",
+  requestedBy: "The person or role who initiated this project request.",
+  problemToSolve: "Clearly describe the problem or opportunity this project addresses. Be specific about pain points.",
+  additionalInfo: "Any extra context, notes, or background information relevant to the project.",
+  sponsor: "Executive sponsor: Design Leadership or Develop Leadership.",
+  assessmentValidation: "Whether formal assessment and validation activities are required.",
+  requestDate: "The date when this project was initially requested.",
+  startDate: "The planned or actual start date for project work.",
+  endDate: "The target completion date for the project.",
+  sprintStart: "The sprint or quarter when active work begins (e.g., Q1-2025).",
+};
+
+// Helper component for field labels with tooltips
+const FieldLabel = ({ htmlFor, label, required = false }: { htmlFor: string; label: string; required?: boolean }) => (
+  <div className="flex items-center gap-1.5">
+    <Label htmlFor={htmlFor}>{label}{required && " *"}</Label>
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <HelpCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help hover:text-foreground transition-colors" />
+        </TooltipTrigger>
+        <TooltipContent side="top" className="max-w-[250px]">
+          <p className="text-sm">{FIELD_HELP[htmlFor] || "Help text not available"}</p>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  </div>
+);
+
+const createProjectSchema = (isEditing: boolean) => z.object({
   title: z.string().min(1, "Project name is required"),
   status: z.enum(["Green", "Yellow", "Red"]),
   innoPhase: z.enum(["Anticipate", "Understand", "Imagine", "Prototype", "Validate", "Launch"]).optional(),
-  functionalArea: z.enum(["FOH", "BOH", "SDT", "Generalist", "Leadership"]).optional(),
+  functionalArea: isEditing 
+    ? z.enum(["FOH", "BOH", "SDT", "Generalist", "Leadership"]).optional()
+    : z.enum(["FOH", "BOH", "SDT", "Generalist", "Leadership"], { required_error: "Functional area is required" }),
   commitmentLevel: z.enum(["To Be Considered", "High", "On Deck", "Backlog"]).optional(),
   projectOwnership: z.enum(["Brand Led", "Design Led", "Design Led | Develop", "Stakeholder Led"]).optional(),
   projectGroup: z.enum(["Strategies", "Standards"]).optional(),
   category: z.enum(["SOS", "Core", "Liaisons"]).optional(),
   businessOutcome: z.enum(["POV", "Strategy", "Standard", "Detail", "Pre-Defined Solution", "Consultation"]).optional(),
   requestedBy: z.enum(["Design Consultant", "Project Leader", "Design Development Leadership", "Design Operations", "External Partner", "Other"]).optional(),
-  problemToSolve: z.string().optional(),
+  problemToSolve: isEditing 
+    ? z.string().optional()
+    : z.string().min(1, "Problem to solve is required"),
   additionalInfo: z.string().optional(),
   sponsor: z.enum(["Design Leadership", "Develop Leadership"]).optional(),
   assessmentValidation: z.enum(["Yes", "No"]).optional(),
@@ -78,6 +129,9 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
   const [selectedDesignConsultant, setSelectedDesignConsultant] = useState<Person | undefined>(project?.designConsultant);
   const [staffLeadOpen, setStaffLeadOpen] = useState(false);
   const [designConsultantOpen, setDesignConsultantOpen] = useState(false);
+  
+  const isEditing = !!project;
+  const projectSchema = createProjectSchema(isEditing);
   
   const form = useForm<z.infer<typeof projectSchema>>({
     resolver: zodResolver(projectSchema),
@@ -116,7 +170,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
       <div className="grid grid-cols-2 gap-6">
         <div className="space-y-4">
           <div>
-            <Label htmlFor="title">Project Name *</Label>
+            <FieldLabel htmlFor="title" label="Project Name" required />
             <Input
               id="title"
               {...form.register("title")}
@@ -131,7 +185,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
           </div>
           
           <div>
-            <Label htmlFor="staffLead">Staff Lead</Label>
+            <FieldLabel htmlFor="staffLead" label="Staff Lead" />
             <Popover open={staffLeadOpen} onOpenChange={setStaffLeadOpen}>
               <PopoverTrigger asChild>
                 <Button
@@ -169,7 +223,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
           </div>
           
           <div>
-            <Label htmlFor="designConsultant">Design Consultant</Label>
+            <FieldLabel htmlFor="designConsultant" label="Design Consultant" />
             <Popover open={designConsultantOpen} onOpenChange={setDesignConsultantOpen}>
               <PopoverTrigger asChild>
                 <Button
@@ -208,7 +262,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
           
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="status">Status *</Label>
+              <FieldLabel htmlFor="status" label="Status" required />
               <Select
                 value={form.watch("status")}
                 onValueChange={(value) => form.setValue("status", value as TrafficLightStatus)}
@@ -225,7 +279,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
             </div>
             
             <div>
-              <Label htmlFor="innoPhase">Inno Phase</Label>
+              <FieldLabel htmlFor="innoPhase" label="Inno Phase" />
               <Select
                 value={form.watch("innoPhase") || ""}
                 onValueChange={(value) => form.setValue("innoPhase", value as InnoPhase)}
@@ -244,7 +298,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
           
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="functionalArea">Functional Area</Label>
+              <FieldLabel htmlFor="functionalArea" label="Functional Area" required={!isEditing} />
               <Select
                 value={form.watch("functionalArea") || ""}
                 onValueChange={(value) => form.setValue("functionalArea", value as FunctionalArea)}
@@ -258,10 +312,15 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
                   ))}
                 </SelectContent>
               </Select>
+              {form.formState.errors.functionalArea && (
+                <p className="text-sm text-destructive mt-1">
+                  {form.formState.errors.functionalArea.message}
+                </p>
+              )}
             </div>
             
             <div>
-              <Label htmlFor="commitmentLevel">Commitment</Label>
+              <FieldLabel htmlFor="commitmentLevel" label="Commitment" />
               <Select
                 value={form.watch("commitmentLevel") || ""}
                 onValueChange={(value) => form.setValue("commitmentLevel", value as CommitmentLevel)}
@@ -280,7 +339,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
           
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="projectOwnership">Project Ownership</Label>
+              <FieldLabel htmlFor="projectOwnership" label="Project Ownership" />
               <Select
                 value={form.watch("projectOwnership") || ""}
                 onValueChange={(value) => form.setValue("projectOwnership", value as ProjectOwnership)}
@@ -297,7 +356,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
             </div>
             
             <div>
-              <Label htmlFor="projectGroup">Group</Label>
+              <FieldLabel htmlFor="projectGroup" label="Group" />
               <Select
                 value={form.watch("projectGroup") || ""}
                 onValueChange={(value) => form.setValue("projectGroup", value as ProjectGroup)}
@@ -318,7 +377,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="category">Category</Label>
+              <FieldLabel htmlFor="category" label="Category" />
               <Select
                 value={form.watch("category") || ""}
                 onValueChange={(value) => form.setValue("category", value as ProjectCategory)}
@@ -335,7 +394,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
             </div>
             
             <div>
-              <Label htmlFor="businessOutcome">Deliverable</Label>
+              <FieldLabel htmlFor="businessOutcome" label="Deliverable" />
               <Select
                 value={form.watch("businessOutcome") || ""}
                 onValueChange={(value) => form.setValue("businessOutcome", value as BusinessOutcome)}
@@ -352,10 +411,10 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
             </div>
           </div>
           
-          {project ? (
+          {isEditing && (
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="requestedBy">Requested By</Label>
+                <FieldLabel htmlFor="requestedBy" label="Requested By" />
                 <Select
                   value={form.watch("requestedBy") || ""}
                   onValueChange={(value) => form.setValue("requestedBy", value as RequestedBy)}
@@ -372,7 +431,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
               </div>
               
               <div>
-                <Label htmlFor="sprintStart">Sprint Start</Label>
+                <FieldLabel htmlFor="sprintStart" label="Sprint Start" />
                 <Input
                   id="sprintStart"
                   {...form.register("sprintStart")}
@@ -381,21 +440,11 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
                 />
               </div>
             </div>
-          ) : (
-            <div>
-              <Label htmlFor="sprintStart">Sprint Start</Label>
-              <Input
-                id="sprintStart"
-                {...form.register("sprintStart")}
-                placeholder="e.g., Q1-2025"
-                className="mt-1"
-              />
-            </div>
           )}
           
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="sponsor">Sponsor</Label>
+              <FieldLabel htmlFor="sponsor" label="Sponsor" />
               <Select
                 value={form.watch("sponsor") || ""}
                 onValueChange={(value) => form.setValue("sponsor", value as Sponsor)}
@@ -412,7 +461,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
             </div>
             
             <div>
-              <Label htmlFor="assessmentValidation">Assessment & Validation Needed</Label>
+              <FieldLabel htmlFor="assessmentValidation" label="Assessment & Validation Needed" />
               <Select
                 value={form.watch("assessmentValidation") || ""}
                 onValueChange={(value) => form.setValue("assessmentValidation", value as AssessmentValidation)}
@@ -429,10 +478,10 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
             </div>
           </div>
           
-          {project && (
+          {isEditing && (
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <Label htmlFor="requestDate">Request Date</Label>
+                <FieldLabel htmlFor="requestDate" label="Request Date" />
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
@@ -464,7 +513,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
               </div>
               
               <div>
-                <Label htmlFor="startDate">Start Date</Label>
+                <FieldLabel htmlFor="startDate" label="Start Date" />
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
@@ -496,7 +545,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
               </div>
               
               <div>
-                <Label htmlFor="endDate">End Date</Label>
+                <FieldLabel htmlFor="endDate" label="End Date" />
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
@@ -530,17 +579,22 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
           )}
           
           <div>
-            <Label htmlFor="problemToSolve">Problem to Solve</Label>
+            <FieldLabel htmlFor="problemToSolve" label="Problem to Solve" required={!isEditing} />
             <Textarea
               id="problemToSolve"
               {...form.register("problemToSolve")}
               placeholder="Describe the problem this project is solving..."
               className="mt-1 min-h-[100px]"
             />
+            {form.formState.errors.problemToSolve && (
+              <p className="text-sm text-destructive mt-1">
+                {form.formState.errors.problemToSolve.message}
+              </p>
+            )}
           </div>
           
           <div>
-            <Label htmlFor="additionalInfo">Additional Information</Label>
+            <FieldLabel htmlFor="additionalInfo" label="Additional Information" />
             <Textarea
               id="additionalInfo"
               {...form.register("additionalInfo")}
