@@ -6,7 +6,8 @@ import { format } from "date-fns";
 import { 
   ArrowLeft, 
   Save, 
-  Trash2, 
+  Archive, 
+  XCircle,
   Download, 
   UtensilsCrossed
 } from "lucide-react";
@@ -53,7 +54,8 @@ export default function ProjectDetail() {
   const queryClient = useQueryClient();
   
   const [isEditing, setIsEditing] = useState(false);
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [showArchiveDialog, setShowArchiveDialog] = useState(false);
+  const [showRejectDialog, setShowRejectDialog] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [projectFormData, setProjectFormData] = useState<Partial<Project> | null>(null);
   const [isEditingBudget, setIsEditingBudget] = useState(false);
@@ -85,16 +87,31 @@ export default function ProjectDetail() {
     },
   });
   
-  // Delete project mutation
-  const deleteProjectMutation = useMutation({
-    mutationFn: () => deleteProject(id!),
+  // Archive project mutation
+  const archiveProjectMutation = useMutation({
+    mutationFn: () => updateProject(id!, { status: "Archived" }),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["project", id] });
       queryClient.invalidateQueries({ queryKey: ["projects"] });
-      toast.success("Project deleted successfully");
+      toast.success("Request archived successfully");
       navigate("/");
     },
     onError: () => {
-      toast.error("Failed to delete project");
+      toast.error("Failed to archive request");
+    },
+  });
+  
+  // Reject project mutation
+  const rejectProjectMutation = useMutation({
+    mutationFn: () => updateProject(id!, { status: "Rejected" }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["project", id] });
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      toast.success("Request rejected");
+      navigate("/");
+    },
+    onError: () => {
+      toast.error("Failed to reject request");
     },
   });
   
@@ -225,15 +242,23 @@ export default function ProjectDetail() {
                       className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 font-semibold"
                       onClick={() => setIsEditing(true)}
                     >
-                      Edit Project
+                      Edit Request
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="bg-yellow-500/20 text-primary-foreground border-yellow-500/30 hover:bg-yellow-500/30"
+                      onClick={() => setShowRejectDialog(true)}
+                    >
+                      <XCircle className="mr-2 h-4 w-4" />
+                      Reject
                     </Button>
                     <Button
                       variant="outline"
                       className="bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30 hover:bg-primary-foreground/30"
-                      onClick={() => setShowDeleteDialog(true)}
+                      onClick={() => setShowArchiveDialog(true)}
                     >
-                      <Trash2 className="mr-2 h-4 w-4" />
-                      Delete
+                      <Archive className="mr-2 h-4 w-4" />
+                      Archive
                     </Button>
                   </>
                 )}
@@ -428,22 +453,42 @@ export default function ProjectDetail() {
         )}
       </main>
       
-      {/* Delete confirmation dialog */}
-      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+      {/* Archive confirmation dialog */}
+      <AlertDialog open={showArchiveDialog} onOpenChange={setShowArchiveDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Project</AlertDialogTitle>
+            <AlertDialogTitle>Archive Request</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete "{project.title}"? This action cannot be undone.
+              Are you sure you want to archive "{project.title}"? The request will be marked as archived.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => deleteProjectMutation.mutate()}
+              onClick={() => archiveProjectMutation.mutate()}
+            >
+              Archive Request
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      
+      {/* Reject confirmation dialog */}
+      <AlertDialog open={showRejectDialog} onOpenChange={setShowRejectDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reject Request</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to reject "{project.title}"? The request will be marked as rejected.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => rejectProjectMutation.mutate()}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete Project
+              Reject Request
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -137,7 +137,9 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
     resolver: zodResolver(projectSchema),
     defaultValues: {
       title: project?.title || "",
-      status: project?.status,
+      status: project?.status && ["Green", "Yellow", "Red"].includes(project.status) 
+        ? project.status as "Green" | "Yellow" | "Red" 
+        : undefined,
       innoPhase: project?.innoPhase,
       functionalArea: project?.functionalArea,
       commitmentLevel: project?.commitmentLevel || "To Be Considered",
@@ -266,7 +268,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
                 <FieldLabel htmlFor="status" label="Status" />
                 <Select
                   value={form.watch("status") || ""}
-                  onValueChange={(value) => form.setValue("status", value as TrafficLightStatus)}
+                  onValueChange={(value) => form.setValue("status", value as "Green" | "Yellow" | "Red")}
                 >
                   <SelectTrigger className="mt-1">
                     <SelectValue placeholder="Select status..." />
