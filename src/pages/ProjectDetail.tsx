@@ -16,8 +16,8 @@ import {
   updateProject,
   deleteProject,
 } from "@/services/project-service";
-import { Project, Milestone } from "@/types";
-import { isEditor } from "@/lib/auth";
+import { Project, Milestone, ChangeEntry } from "@/types";
+import { isEditor, getCurrentUser } from "@/lib/auth";
 import { exportProjectToPDF } from "@/lib/pdf-export";
 import { ProjectStatusBadge } from "@/components/ProjectStatusBadge";
 import { Button } from "@/components/ui/button";
@@ -33,6 +33,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProjectForm } from "@/components/ProjectForm";
 import { ProjectDetailSkeleton } from "@/components/LoadingSkeleton";
@@ -47,6 +49,7 @@ import { AccomplishmentsList } from "@/components/AccomplishmentsList";
 import { ProjectMaterials } from "@/components/ProjectMaterials";
 import { CollaborationNotes } from "@/components/CollaborationNotes";
 import { ProjectCharterOverview } from "@/components/ProjectCharterOverview";
+import { ChangeHistory } from "@/components/ChangeHistory";
 
 export default function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
@@ -56,11 +59,15 @@ export default function ProjectDetail() {
   const [isEditing, setIsEditing] = useState(false);
   const [showArchiveDialog, setShowArchiveDialog] = useState(false);
   const [showRejectDialog, setShowRejectDialog] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
+  const [archiveReason, setArchiveReason] = useState("");
   const [isDirty, setIsDirty] = useState(false);
   const [projectFormData, setProjectFormData] = useState<Partial<Project> | null>(null);
   const [isEditingBudget, setIsEditingBudget] = useState(false);
   const [isAddingResource, setIsAddingResource] = useState(false);
   const [editingResourceId, setEditingResourceId] = useState<string | null>(null);
+  
+  const currentUser = getCurrentUser();
   
   const canEdit = isEditor();
   
@@ -89,11 +96,31 @@ export default function ProjectDetail() {
   
   // Archive project mutation
   const archiveProjectMutation = useMutation({
-    mutationFn: () => updateProject(id!, { status: "Archived" }),
+    mutationFn: (reason: string) => {
+      const changeEntry: ChangeEntry = {
+        id: `change-${Date.now()}`,
+        changeType: "archive",
+        previousValue: project?.status,
+        newValue: "Archived",
+        reason: reason || undefined,
+        changedBy: {
+          id: currentUser.email,
+          name: currentUser.email.split("@")[0].replace(".", " ").replace(/\b\w/g, l => l.toUpperCase()),
+          email: currentUser.email
+        },
+        changedAt: new Date()
+      };
+      
+      return updateProject(id!, { 
+        status: "Archived",
+        changeHistory: [...(project?.changeHistory || []), changeEntry]
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["project", id] });
       queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success("Request archived successfully");
+      setArchiveReason("");
       navigate("/");
     },
     onError: () => {
@@ -103,11 +130,31 @@ export default function ProjectDetail() {
   
   // Reject project mutation
   const rejectProjectMutation = useMutation({
-    mutationFn: () => updateProject(id!, { status: "Rejected" }),
+    mutationFn: (reason: string) => {
+      const changeEntry: ChangeEntry = {
+        id: `change-${Date.now()}`,
+        changeType: "rejection",
+        previousValue: project?.status,
+        newValue: "Rejected",
+        reason: reason,
+        changedBy: {
+          id: currentUser.email,
+          name: currentUser.email.split("@")[0].replace(".", " ").replace(/\b\w/g, l => l.toUpperCase()),
+          email: currentUser.email
+        },
+        changedAt: new Date()
+      };
+      
+      return updateProject(id!, { 
+        status: "Rejected",
+        changeHistory: [...(project?.changeHistory || []), changeEntry]
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["project", id] });
       queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success("Request rejected");
+      setRejectReason("");
       navigate("/");
     },
     onError: () => {
@@ -318,6 +365,9 @@ export default function ProjectDetail() {
                   }}
                 />
               </div>
+              
+              {/* Change History */}
+              <ChangeHistory changes={project.changeHistory || []} />
             </TabsContent>
 
             {/* Milestones Tab */}
@@ -454,7 +504,10 @@ export default function ProjectDetail() {
       </main>
       
       {/* Archive confirmation dialog */}
-      <AlertDialog open={showArchiveDialog} onOpenChange={setShowArchiveDialog}>
+      <AlertDialog open={showArchiveDialog} onOpenChange={(open) => {
+        setShowArchiveDialog(open);
+        if (!open) setArchiveReason("");
+      }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Archive Request</AlertDialogTitle>
@@ -462,10 +515,20 @@ export default function ProjectDetail() {
               Are you sure you want to archive "{project.title}"? The request will be marked as archived.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <div className="py-4">
+            <Label htmlFor="archive-reason">Reason for archiving (optional)</Label>
+            <Textarea
+              id="archive-reason"
+              placeholder="Enter reason for archiving this request..."
+              value={archiveReason}
+              onChange={(e) => setArchiveReason(e.target.value)}
+              className="mt-2"
+            />
+          </div>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => archiveProjectMutation.mutate()}
+              onClick={() => archiveProjectMutation.mutate(archiveReason)}
             >
               Archive Request
             </AlertDialogAction>
@@ -474,19 +537,34 @@ export default function ProjectDetail() {
       </AlertDialog>
       
       {/* Reject confirmation dialog */}
-      <AlertDialog open={showRejectDialog} onOpenChange={setShowRejectDialog}>
+      <AlertDialog open={showRejectDialog} onOpenChange={(open) => {
+        setShowRejectDialog(open);
+        if (!open) setRejectReason("");
+      }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Reject Request</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to reject "{project.title}"? The request will be marked as rejected.
+              Please provide a reason for rejecting "{project.title}".
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <div className="py-4">
+            <Label htmlFor="reject-reason">Reason for rejection <span className="text-destructive">*</span></Label>
+            <Textarea
+              id="reject-reason"
+              placeholder="Enter reason for rejecting this request..."
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              className="mt-2"
+              required
+            />
+          </div>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => rejectProjectMutation.mutate()}
+              onClick={() => rejectProjectMutation.mutate(rejectReason)}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={!rejectReason.trim()}
             >
               Reject Request
             </AlertDialogAction>

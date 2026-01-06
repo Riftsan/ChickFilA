@@ -115,6 +115,18 @@ export interface CollaborationNote {
   createdAt: Date;
 }
 
+// Change/Audit Entry for tracking modifications
+export interface ChangeEntry {
+  id: string;
+  changeType: "status_change" | "field_update" | "rejection" | "archive";
+  previousValue?: string;
+  newValue?: string;
+  reason?: string;
+  changedBy: Person;
+  changedAt: Date;
+  fieldName?: string;
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -174,6 +186,9 @@ export interface Project {
   customerOutcome?: OutcomeSection;
   operatorOutcome?: OutcomeSection;
   cfaOutcome?: OutcomeSection;
+  
+  // Change history/audit trail
+  changeHistory?: ChangeEntry[];
 }
 
 export interface User {
