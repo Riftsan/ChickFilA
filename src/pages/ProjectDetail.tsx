@@ -19,6 +19,7 @@ import {
 import { Project, Milestone, ChangeEntry } from "@/types";
 import { isEditor, getCurrentUser } from "@/lib/auth";
 import { exportProjectToPDF } from "@/lib/pdf-export";
+import { cn } from "@/lib/utils";
 import { ProjectStatusBadge } from "@/components/ProjectStatusBadge";
 import { Button } from "@/components/ui/button";
 import {
@@ -357,10 +358,12 @@ export default function ProjectDetail() {
           </Card>
         ) : (
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid w-full grid-cols-6 mb-6">
+            <TabsList className={cn("grid w-full mb-6", project.requiresBudget ? "grid-cols-6" : "grid-cols-5")}>
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="milestones">Milestones</TabsTrigger>
-              <TabsTrigger value="budget">Budget</TabsTrigger>
+              {project.requiresBudget && (
+                <TabsTrigger value="budget">Budget</TabsTrigger>
+              )}
               <TabsTrigger value="resources">Resources</TabsTrigger>
               <TabsTrigger value="materials">Materials</TabsTrigger>
               <TabsTrigger value="history">History</TabsTrigger>
@@ -418,34 +421,36 @@ export default function ProjectDetail() {
             </TabsContent>
 
             {/* Budget Tab */}
-            <TabsContent value="budget" className="space-y-4">
-              <RoleGuard>
-                {!isEditingBudget && (
-                  <div className="flex justify-end">
-                    <Button onClick={() => setIsEditingBudget(true)}>
-                      {project.budget ? "Edit Budget" : "Add Budget"}
-                    </Button>
-                  </div>
+            {project.requiresBudget && (
+              <TabsContent value="budget" className="space-y-4">
+                <RoleGuard>
+                  {!isEditingBudget && (
+                    <div className="flex justify-end">
+                      <Button onClick={() => setIsEditingBudget(true)}>
+                        {project.budget ? "Edit Budget" : "Add Budget"}
+                      </Button>
+                    </div>
+                  )}
+                </RoleGuard>
+                
+                {isEditingBudget ? (
+                  <BudgetForm
+                    budget={project.budget}
+                    onSave={(budget) => {
+                      updateProjectMutation.mutate({ budget });
+                      setIsEditingBudget(false);
+                    }}
+                    onCancel={() => setIsEditingBudget(false)}
+                  />
+                ) : project.budget ? (
+                  <BudgetCard budget={project.budget} />
+                ) : (
+                  <Card className="p-6 text-center text-muted-foreground">
+                    No budget information available
+                  </Card>
                 )}
-              </RoleGuard>
-              
-              {isEditingBudget ? (
-                <BudgetForm
-                  budget={project.budget}
-                  onSave={(budget) => {
-                    updateProjectMutation.mutate({ budget });
-                    setIsEditingBudget(false);
-                  }}
-                  onCancel={() => setIsEditingBudget(false)}
-                />
-              ) : project.budget ? (
-                <BudgetCard budget={project.budget} />
-              ) : (
-                <Card className="p-6 text-center text-muted-foreground">
-                  No budget information available
-                </Card>
-              )}
-            </TabsContent>
+              </TabsContent>
+            )}
 
             {/* Resources Tab */}
             <TabsContent value="resources" className="space-y-4">
