@@ -175,9 +175,31 @@ export default function ProjectDetail() {
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [isDirty]);
   
-  
+
   const handleProjectSubmit = (data: Partial<Project>) => {
-    updateProjectMutation.mutate(data);
+    // Track status changes
+    const changes: ChangeEntry[] = [...(project?.changeHistory || [])];
+    
+    if (data.status && project?.status && data.status !== project.status) {
+      changes.push({
+        id: `change-${Date.now()}`,
+        changeType: "status_change",
+        fieldName: "Status",
+        previousValue: project.status,
+        newValue: data.status,
+        changedBy: {
+          id: currentUser.email,
+          name: currentUser.email.split("@")[0].replace(".", " ").replace(/\b\w/g, l => l.toUpperCase()),
+          email: currentUser.email
+        },
+        changedAt: new Date()
+      });
+    }
+    
+    updateProjectMutation.mutate({
+      ...data,
+      changeHistory: changes.length > (project?.changeHistory?.length || 0) ? changes : undefined
+    });
   };
   
   const handleExportPDF = async () => {
