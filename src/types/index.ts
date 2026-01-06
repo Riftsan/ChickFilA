@@ -36,6 +36,8 @@ export type FunctionalArea = "FOH" | "BOH" | "SDT" | "Generalist" | "Leadership"
 export type CommitmentLevel = "To Be Considered" | "High" | "On Deck" | "Backlog";
 export type BusinessOutcome = "POV" | "Strategy" | "Standard" | "Detail" | "Pre-Defined Solution" | "Consultation";
 export type LevelOfEffort = "High" | "Low";
+export type Sponsor = "Design Leadership" | "Develop Leadership";
+export type AssessmentValidation = "Yes" | "No";
 export type RequestedBy = "Design Consultant" | "Project Leader" | "Design Development Leadership" | "Design Operations" | "External Partner" | "Other";
 
 // Invoice tracking for budget
@@ -157,6 +159,10 @@ export interface Project {
   // Collaboration
   collaborationNotes?: CollaborationNote[];
   levelOfEffort?: LevelOfEffort;
+  // Sponsor (Design Leadership vs Develop Leadership)
+  sponsor?: Sponsor;
+  // Assessment & Validation Needed (Yes/No)
+  assessmentValidation?: AssessmentValidation;
   
   // Charter fields (from PowerPoint template)
   projectTeamLeader?: Person;
