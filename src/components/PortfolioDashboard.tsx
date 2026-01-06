@@ -32,6 +32,8 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
       "Green": 0,
       "Yellow": 0,
       "Red": 0,
+      "Archived": 0,
+      "Rejected": 0,
     };
 
     let totalBudgeted = 0;
@@ -112,6 +114,8 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
     "Green": { icon: CheckCircle2, color: "text-green-600", bgColor: "bg-green-100" },
     "Yellow": { icon: AlertTriangle, color: "text-yellow-600", bgColor: "bg-yellow-100" },
     "Red": { icon: Clock, color: "text-red-600", bgColor: "bg-red-100" },
+    "Archived": { icon: Clock, color: "text-gray-600", bgColor: "bg-gray-100" },
+    "Rejected": { icon: AlertTriangle, color: "text-orange-600", bgColor: "bg-orange-100" },
   };
 
   return (
