@@ -357,12 +357,13 @@ export default function ProjectDetail() {
           </Card>
         ) : (
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid w-full grid-cols-5 mb-6">
+            <TabsList className="grid w-full grid-cols-6 mb-6">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="milestones">Milestones</TabsTrigger>
               <TabsTrigger value="budget">Budget</TabsTrigger>
               <TabsTrigger value="resources">Resources</TabsTrigger>
               <TabsTrigger value="materials">Materials</TabsTrigger>
+              <TabsTrigger value="history">History</TabsTrigger>
             </TabsList>
 
             {/* Overview Tab - Charter Style */}
@@ -387,8 +388,10 @@ export default function ProjectDetail() {
                   }}
                 />
               </div>
-              
-              {/* Change History */}
+            </TabsContent>
+            
+            {/* History Tab */}
+            <TabsContent value="history">
               <ChangeHistory changes={project.changeHistory || []} />
             </TabsContent>
 
