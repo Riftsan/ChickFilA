@@ -423,16 +423,6 @@ export default function ProjectDetail() {
             {/* Budget Tab */}
             {project.requiresBudget && (
               <TabsContent value="budget" className="space-y-4">
-                <RoleGuard>
-                  {!isEditingBudget && (
-                    <div className="flex justify-end">
-                      <Button onClick={() => setIsEditingBudget(true)}>
-                        {project.budget ? "Edit Budget" : "Add Budget"}
-                      </Button>
-                    </div>
-                  )}
-                </RoleGuard>
-                
                 {isEditingBudget ? (
                   <BudgetForm
                     budget={project.budget}
@@ -442,12 +432,24 @@ export default function ProjectDetail() {
                     }}
                     onCancel={() => setIsEditingBudget(false)}
                   />
-                ) : project.budget ? (
-                  <BudgetCard budget={project.budget} />
                 ) : (
-                  <Card className="p-6 text-center text-muted-foreground">
-                    No budget information available
-                  </Card>
+                  <>
+                    <RoleGuard>
+                      <div className="flex justify-end">
+                        <Button onClick={() => setIsEditingBudget(true)}>
+                          {project.budget ? "Edit Budget" : "Add Budget"}
+                        </Button>
+                      </div>
+                    </RoleGuard>
+                    
+                    {project.budget ? (
+                      <BudgetCard budget={project.budget} />
+                    ) : (
+                      <Card className="p-6 text-center text-muted-foreground">
+                        No budget information available
+                      </Card>
+                    )}
+                  </>
                 )}
               </TabsContent>
             )}
