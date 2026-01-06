@@ -456,17 +456,7 @@ export default function ProjectDetail() {
 
             {/* Resources Tab */}
             <TabsContent value="resources" className="space-y-4">
-              <RoleGuard>
-                {!isAddingResource && !editingResourceId && (
-                  <div className="flex justify-end">
-                    <Button onClick={() => setIsAddingResource(true)}>
-                      Add Resource
-                    </Button>
-                  </div>
-                )}
-              </RoleGuard>
-              
-              {isAddingResource && (
+              {isAddingResource ? (
                 <ResourceForm
                   onSave={(resource) => {
                     const newResource = {
@@ -479,25 +469,7 @@ export default function ProjectDetail() {
                   }}
                   onCancel={() => setIsAddingResource(false)}
                 />
-              )}
-              
-              {project.resourceNeeds && project.resourceNeeds.length > 0 ? (
-                <ResourceAllocation 
-                  resourceNeeds={project.resourceNeeds}
-                  editable={canEdit}
-                  onEdit={(id) => setEditingResourceId(id)}
-                  onDelete={(id) => {
-                    const updatedResources = project.resourceNeeds?.filter(r => r.id !== id) || [];
-                    updateProjectMutation.mutate({ resourceNeeds: updatedResources });
-                  }}
-                />
-              ) : !isAddingResource && (
-                <Card className="p-6 text-center text-muted-foreground">
-                  No resource allocations defined
-                </Card>
-              )}
-              
-              {editingResourceId && (
+              ) : editingResourceId ? (
                 <ResourceForm
                   resource={project.resourceNeeds?.find(r => r.id === editingResourceId)}
                   onSave={(resource) => {
@@ -509,6 +481,32 @@ export default function ProjectDetail() {
                   }}
                   onCancel={() => setEditingResourceId(null)}
                 />
+              ) : (
+                <>
+                  <RoleGuard>
+                    <div className="flex justify-end">
+                      <Button onClick={() => setIsAddingResource(true)}>
+                        Add Resource
+                      </Button>
+                    </div>
+                  </RoleGuard>
+                  
+                  {project.resourceNeeds && project.resourceNeeds.length > 0 ? (
+                    <ResourceAllocation 
+                      resourceNeeds={project.resourceNeeds}
+                      editable={canEdit}
+                      onEdit={(id) => setEditingResourceId(id)}
+                      onDelete={(id) => {
+                        const updatedResources = project.resourceNeeds?.filter(r => r.id !== id) || [];
+                        updateProjectMutation.mutate({ resourceNeeds: updatedResources });
+                      }}
+                    />
+                  ) : (
+                    <Card className="p-6 text-center text-muted-foreground">
+                      No resource allocations defined
+                    </Card>
+                  )}
+                </>
               )}
             </TabsContent>
 
