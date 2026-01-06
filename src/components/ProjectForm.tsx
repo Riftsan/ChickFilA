@@ -172,6 +172,8 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
       ...data,
       staffLead: selectedStaffLead,
       designConsultant: selectedDesignConsultant,
+      // Default commitment to "To Be Considered" for new projects
+      commitmentLevel: isEditing ? data.commitmentLevel : "To Be Considered",
     });
   };
   
@@ -334,22 +336,24 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
               )}
             </div>
             
-            <div>
-              <FieldLabel htmlFor="commitmentLevel" label="Commitment" />
-              <Select
-                value={form.watch("commitmentLevel") || ""}
-                onValueChange={(value) => form.setValue("commitmentLevel", value as CommitmentLevel)}
-              >
-                <SelectTrigger className="mt-1">
-                  <SelectValue placeholder="Select level..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {COMMITMENT_LEVELS.map(level => (
-                    <SelectItem key={level} value={level}>{level}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            {isEditing && (
+              <div>
+                <FieldLabel htmlFor="commitmentLevel" label="Commitment" />
+                <Select
+                  value={form.watch("commitmentLevel") || ""}
+                  onValueChange={(value) => form.setValue("commitmentLevel", value as CommitmentLevel)}
+                >
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="Select level..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {COMMITMENT_LEVELS.map(level => (
+                      <SelectItem key={level} value={level}>{level}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
           </div>
           
           <div className="grid grid-cols-2 gap-4">
