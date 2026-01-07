@@ -10,15 +10,15 @@ export async function exportProjectToPDF(project: Project) {
   const margin = 20;
   const contentWidth = pageWidth - 2 * margin;
   
-  // Theme colors
+  // Theme colors - Chick-fil-A inspired
   const theme = {
-    primary: [36, 66, 110] as [number, number, number],
+    primary: [229, 22, 54] as [number, number, number], // Chick-fil-A Red #E51636
     muted: [75, 85, 99] as [number, number, number],
     border: [226, 232, 240] as [number, number, number],
-    zebra: [248, 250, 252] as [number, number, number],
+    zebra: [254, 242, 244] as [number, number, number], // Light red tint
     success: [34, 197, 94] as [number, number, number],
     warning: [245, 158, 11] as [number, number, number],
-    danger: [239, 68, 68] as [number, number, number],
+    danger: [229, 22, 54] as [number, number, number],
   };
 
   let yPos = 0;
@@ -411,31 +411,6 @@ export async function exportProjectToPDF(project: Project) {
     yPos = (doc as any).lastAutoTable.finalY + 10;
   }
   
-  // ===== PROJECT MATERIALS =====
-  if (project.materials && project.materials.length > 0) {
-    checkPageBreak(40);
-    addSectionHeader("Project Materials");
-    
-    const materialsTableData = project.materials.map(material => [
-      material.name,
-      material.type,
-      material.uploadedBy.name,
-      format(new Date(material.uploadedAt), "MM/dd/yyyy")
-    ]);
-    
-    autoTable(doc, {
-      startY: yPos,
-      head: [["Material", "Type", "Uploaded By", "Date"]],
-      body: materialsTableData,
-      margin: { left: margin, right: margin },
-      theme: "grid",
-      styles: { fontSize: 8, cellPadding: 2, overflow: 'linebreak', lineColor: theme.border, lineWidth: 0.2 },
-      headStyles: { fillColor: theme.primary, textColor: 255, fontStyle: "bold" },
-      alternateRowStyles: { fillColor: theme.zebra },
-      columnStyles: { 0: { cellWidth: 'auto' }, 1: { cellWidth: 30, halign: 'center' }, 2: { cellWidth: 35 }, 3: { cellWidth: 28, halign: 'center' } },
-    });
-    yPos = (doc as any).lastAutoTable.finalY + 10;
-  }
   
   // ===== ACCOMPLISHMENTS =====
   if (project.accomplishments && project.accomplishments.length > 0) {
@@ -485,44 +460,6 @@ export async function exportProjectToPDF(project: Project) {
       columnStyles: { 0: { cellWidth: 28, halign: 'center' }, 1: { cellWidth: 35 }, 2: { cellWidth: 'auto' } },
     });
     yPos = (doc as any).lastAutoTable.finalY + 10;
-  }
-  
-  // ===== CHANGE HISTORY =====
-  if (project.changeHistory && project.changeHistory.length > 0) {
-    checkPageBreak(40);
-    addSectionHeader("Change History");
-    
-    const sortedChanges = [...project.changeHistory].sort(
-      (a, b) => new Date(b.changedAt).getTime() - new Date(a.changedAt).getTime()
-    );
-    
-    const historyTableData = sortedChanges.map(change => [
-      format(new Date(change.changedAt), "MM/dd/yyyy HH:mm"),
-      change.changedBy.name,
-      change.fieldName || (["status_change", "rejection", "archive"].includes(change.changeType) ? "Status" : "Field"),
-      change.previousValue || "—",
-      change.newValue || "—",
-      change.reason || "—"
-    ]);
-    
-    autoTable(doc, {
-      startY: yPos,
-      head: [["Date", "Changed By", "Field", "Previous", "New", "Reason"]],
-      body: historyTableData,
-      margin: { left: margin, right: margin },
-      theme: "grid",
-      styles: { fontSize: 7, cellPadding: 2, overflow: 'linebreak', lineColor: theme.border, lineWidth: 0.2 },
-      headStyles: { fillColor: theme.primary, textColor: 255, fontStyle: "bold" },
-      alternateRowStyles: { fillColor: theme.zebra },
-      columnStyles: { 
-        0: { cellWidth: 28 }, 
-        1: { cellWidth: 25 }, 
-        2: { cellWidth: 22 }, 
-        3: { cellWidth: 25 }, 
-        4: { cellWidth: 25 }, 
-        5: { cellWidth: 'auto' } 
-      },
-    });
   }
   
   // Add footer to all pages
