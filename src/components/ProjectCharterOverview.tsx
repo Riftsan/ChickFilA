@@ -22,34 +22,37 @@ export function ProjectCharterOverview({ project }: ProjectCharterOverviewProps)
               <p className="text-xs uppercase tracking-wide opacity-80">Project Charter</p>
               <h2 className="text-xl font-bold mt-1">{project.title}</h2>
             </div>
-            <div className="flex items-center gap-4">
-              <ProjectStatusBadge status={project.status} />
-              <div className="text-right">
-                <p className="text-xs uppercase tracking-wide opacity-80">Design</p>
-                <p className="text-sm font-medium">Restaurant Development</p>
-              </div>
+            <div className="text-right">
+              <p className="text-xs uppercase tracking-wide opacity-80">Design</p>
+              <p className="text-sm font-medium">Restaurant Development</p>
             </div>
           </div>
         </div>
         
-        {/* Phase Progress Bar */}
+        {/* Status & Phase Progress Bar */}
         <div className="p-4 bg-muted/30">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">Current Phase:</span>
-            <div className="flex gap-1">
-              {INNO_PHASES.map((phase) => (
-                <div
-                  key={phase}
-                  className={cn(
-                    "px-3 py-1 text-xs font-medium rounded transition-colors",
-                    project.innoPhase === phase
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground"
-                  )}
-                >
-                  {phase.toUpperCase()}
-                </div>
-              ))}
+          <div className="flex items-center justify-between gap-6">
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-muted-foreground">Status:</span>
+              <ProjectStatusBadge status={project.status} />
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-muted-foreground">Phase:</span>
+              <div className="flex gap-1">
+                {INNO_PHASES.map((phase) => (
+                  <div
+                    key={phase}
+                    className={cn(
+                      "px-3 py-1 text-xs font-medium rounded transition-colors",
+                      project.innoPhase === phase
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-muted-foreground"
+                    )}
+                  >
+                    {phase.toUpperCase()}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
