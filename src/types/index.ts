@@ -8,7 +8,7 @@ export interface Person {
 }
 
 // Traffic light status (Red/Yellow/Green) plus lifecycle statuses
-export type TrafficLightStatus = "Green" | "Yellow" | "Red" | "Archived" | "Rejected";
+export type TrafficLightStatus = "Not Assigned" | "Green" | "Yellow" | "Red" | "Archived" | "Rejected";
 
 // Innovation Phase
 export type InnoPhase = "Anticipate" | "Understand" | "Imagine" | "Prototype" | "Validate" | "Launch";

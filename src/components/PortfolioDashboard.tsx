@@ -29,6 +29,7 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
 
   const stats = useMemo(() => {
     const statusCounts: Record<TrafficLightStatus, number> = {
+      "Not Assigned": 0,
       "Green": 0,
       "Yellow": 0,
       "Red": 0,
@@ -111,6 +112,7 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
   };
 
   const statusConfig: Record<TrafficLightStatus, { icon: React.ElementType; color: string; bgColor: string }> = {
+    "Not Assigned": { icon: Clock, color: "text-gray-500", bgColor: "bg-gray-100" },
     "Green": { icon: CheckCircle2, color: "text-green-600", bgColor: "bg-green-100" },
     "Yellow": { icon: AlertTriangle, color: "text-yellow-600", bgColor: "bg-yellow-100" },
     "Red": { icon: Clock, color: "text-red-600", bgColor: "bg-red-100" },
