@@ -284,7 +284,6 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
                 <Select
                   value={form.watch("status") || ""}
                   onValueChange={(value) => form.setValue("status", value as "Not Assigned" | "Green" | "Yellow" | "Red")}
-                  disabled={project?.status === "Rejected"}
                 >
                   <SelectTrigger className="mt-1">
                     <SelectValue placeholder="Select status..." />
@@ -297,7 +296,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
                   </SelectContent>
                 </Select>
                 {project?.status === "Rejected" && (
-                  <p className="text-sm text-muted-foreground mt-1">This request has been rejected</p>
+                  <p className="text-sm text-amber-600 mt-1">⚠️ This request was rejected. Changing status will restore it.</p>
                 )}
               </div>
               
