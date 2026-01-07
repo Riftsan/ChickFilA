@@ -44,7 +44,10 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
     let completedMilestones = 0;
 
     filteredProjects.forEach(project => {
-      statusCounts[project.status]++;
+      const safeStatus = (project.status && project.status in statusCounts)
+        ? project.status
+        : "Not Assigned";
+      statusCounts[safeStatus as TrafficLightStatus]++;
       if (project.budget) {
         totalBudgeted += project.budget.budgeted;
         totalCommitted += project.budget.committed;
@@ -248,7 +251,7 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
           
           <div className="grid grid-cols-3 gap-3">
             {(Object.entries(stats.statusCounts) as [TrafficLightStatus, number][]).map(([status, count]) => {
-              const config = statusConfig[status];
+              const config = statusConfig[status] || statusConfig["Not Assigned"];
               const Icon = config.icon;
               return (
                 <div key={status} className={cn("flex flex-col items-center gap-2 p-4 rounded-lg", config.bgColor)}>
