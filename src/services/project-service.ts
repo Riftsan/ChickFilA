@@ -67,6 +67,7 @@ export async function createProject(project: Omit<Project, "id" | "lastUpdated">
     const newProject: Project = {
       ...project,
       id: `proj-${Date.now()}`,
+      status: project.status || "Not Assigned",
       lastUpdated: new Date()
     };
     projects.push(newProject);
