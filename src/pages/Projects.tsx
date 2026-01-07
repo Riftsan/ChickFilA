@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { Plus, Search, Filter, UtensilsCrossed, LayoutDashboard, List, Archive } from "lucide-react";
 import { getProjects, archiveProject } from "@/services/project-service";
-import { TrafficLightStatus, FunctionalArea, CommitmentLevel } from "@/types";
+import { TrafficLightStatus, FunctionalArea, CommitmentLevel, ProjectCategory } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -55,12 +55,14 @@ import { cn } from "@/lib/utils";
 const FUNCTIONAL_AREAS: FunctionalArea[] = ["FOH", "BOH", "SDT", "Generalist", "Leadership"];
 const COMMITMENT_LEVELS: CommitmentLevel[] = ["To Be Considered", "High", "On Deck", "Backlog"];
 const STATUS_OPTIONS: TrafficLightStatus[] = ["Green", "Yellow", "Red", "Archived"];
+const CATEGORY_OPTIONS: ProjectCategory[] = ["SOS", "Core", "Liaisons"];
 
 export default function Projects() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<TrafficLightStatus[]>([]);
   const [areaFilter, setAreaFilter] = useState<FunctionalArea[]>([]);
   const [commitmentFilter, setCommitmentFilter] = useState<CommitmentLevel[]>([]);
+  const [categoryFilter, setCategoryFilter] = useState<ProjectCategory[]>([]);
   const [showNewProjectDialog, setShowNewProjectDialog] = useState(false);
   const [viewMode, setViewMode] = useState<"dashboard" | "list">("dashboard");
   const [projectToDelete, setProjectToDelete] = useState<string | null>(null);
@@ -94,10 +96,11 @@ export default function Projects() {
       const matchesStatus = statusFilter.length === 0 || statusFilter.includes(project.status);
       const matchesArea = areaFilter.length === 0 || (project.functionalArea && areaFilter.includes(project.functionalArea));
       const matchesCommitment = commitmentFilter.length === 0 || (project.commitmentLevel && commitmentFilter.includes(project.commitmentLevel));
+      const matchesCategory = categoryFilter.length === 0 || (project.category && categoryFilter.includes(project.category));
       
-      return matchesSearch && matchesStatus && matchesArea && matchesCommitment;
+      return matchesSearch && matchesStatus && matchesArea && matchesCommitment && matchesCategory;
     });
-  }, [projects, searchTerm, statusFilter, areaFilter, commitmentFilter]);
+  }, [projects, searchTerm, statusFilter, areaFilter, commitmentFilter, categoryFilter]);
   
   const toggleStatusFilter = (status: TrafficLightStatus) => {
     setStatusFilter(prev =>
@@ -120,6 +123,14 @@ export default function Projects() {
       prev.includes(level)
         ? prev.filter(l => l !== level)
         : [...prev, level]
+    );
+  };
+
+  const toggleCategoryFilter = (category: ProjectCategory) => {
+    setCategoryFilter(prev =>
+      prev.includes(category)
+        ? prev.filter(c => c !== category)
+        : [...prev, category]
     );
   };
 
@@ -201,9 +212,9 @@ export default function Projects() {
               <Button variant="outline" className="border-2">
                 <Filter className="mr-2 h-4 w-4" />
                 Filters
-                {(areaFilter.length + statusFilter.length + commitmentFilter.length) > 0 && (
+                {(areaFilter.length + statusFilter.length + commitmentFilter.length + categoryFilter.length) > 0 && (
                   <Badge variant="secondary" className="ml-2 bg-primary text-primary-foreground">
-                    {areaFilter.length + statusFilter.length + commitmentFilter.length}
+                    {areaFilter.length + statusFilter.length + commitmentFilter.length + categoryFilter.length}
                   </Badge>
                 )}
               </Button>
@@ -283,8 +294,33 @@ export default function Projects() {
                   </div>
                 </div>
 
+                <div className="border-t" />
+
+                {/* Category */}
+                <div>
+                  <Label className="text-sm font-semibold">Category</Label>
+                  <div className="mt-2 space-y-2">
+                    {CATEGORY_OPTIONS.map(category => (
+                      <div key={category} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`category-${category}`}
+                          checked={categoryFilter.includes(category)}
+                          onCheckedChange={() => toggleCategoryFilter(category)}
+                          className="border-2 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                        />
+                        <Label
+                          htmlFor={`category-${category}`}
+                          className="text-sm font-normal cursor-pointer flex-1"
+                        >
+                          {category}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
                 {/* Clear All Button */}
-                {(areaFilter.length + statusFilter.length + commitmentFilter.length) > 0 && (
+                {(areaFilter.length + statusFilter.length + commitmentFilter.length + categoryFilter.length) > 0 && (
                   <>
                     <div className="border-t" />
                     <Button
@@ -295,6 +331,7 @@ export default function Projects() {
                         setAreaFilter([]);
                         setStatusFilter([]);
                         setCommitmentFilter([]);
+                        setCategoryFilter([]);
                       }}
                     >
                       Clear All Filters
