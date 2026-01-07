@@ -47,6 +47,15 @@ export async function exportProjectToPDF(project: Project) {
     yPos += 8;
   };
 
+  const addLabelValue = (label: string, value: string, xOffset = margin) => {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(...theme.muted);
+    doc.text(`${label}:`, xOffset, yPos);
+    doc.setFont("helvetica", "normal");
+    doc.text(value, xOffset + doc.getTextWidth(`${label}: `), yPos);
+  };
+
   // Header banner
   doc.setFillColor(...theme.primary);
   doc.rect(0, 0, pageWidth, 28, "F");
@@ -64,77 +73,162 @@ export async function exportProjectToPDF(project: Project) {
   doc.setFontSize(20);
   doc.text(project.title, margin, 42);
   
-  // Project metadata
-  doc.setFont("helvetica", "normal");
+  // Status badge
   doc.setFontSize(10);
-  doc.setTextColor(...theme.muted);
-  yPos = 52;
+  doc.setFont("helvetica", "normal");
+  yPos = 50;
+  doc.text(`Status: ${project.status}`, margin, yPos);
+  if (project.innoPhase) {
+    doc.text(`Phase: ${project.innoPhase}`, pageWidth / 2, yPos);
+  }
+  yPos += 8;
   
-  // Basic info row
+  addDivider();
+  
+  // ===== OVERVIEW SECTION =====
+  addSectionHeader("Project Overview");
+  
+  // Basic info
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(...theme.muted);
+  
   if (project.functionalArea) {
-    doc.text(`Functional Area: ${project.functionalArea}`, margin, yPos);
+    addLabelValue("Functional Area", project.functionalArea);
+    yPos += 5;
   }
   if (project.projectOwnership) {
-    doc.text(`Ownership: ${project.projectOwnership}`, pageWidth / 2, yPos);
+    addLabelValue("Ownership", project.projectOwnership);
+    yPos += 5;
   }
-  yPos += 6;
-  
-  // Staff Lead & Design Consultant
-  if (project.staffLead || project.designConsultant) {
-    if (project.staffLead) {
-      doc.text(`Staff Lead: ${project.staffLead.name}`, margin, yPos);
-    }
-    if (project.designConsultant) {
-      doc.text(`Design Consultant: ${project.designConsultant.name}`, pageWidth / 2, yPos);
-    }
-    yPos += 6;
+  if (project.category) {
+    addLabelValue("Category", project.category);
+    yPos += 5;
   }
-  
-  // Dates
-  if (project.startDate && project.endDate) {
-    doc.text(`Start: ${format(new Date(project.startDate), "PPP")}`, margin, yPos);
-    doc.text(`End: ${format(new Date(project.endDate), "PPP")}`, pageWidth / 2, yPos);
-    yPos += 6;
-  }
-  
-  // Status and Commitment
-  doc.text(`Status: ${project.status}`, margin, yPos);
   if (project.commitmentLevel) {
-    doc.text(`Commitment: ${project.commitmentLevel}`, pageWidth / 2, yPos);
+    addLabelValue("Commitment Level", project.commitmentLevel);
+    yPos += 5;
   }
-  yPos += 6;
-  
-  // Additional metadata
-  if (project.innoPhase || project.category) {
-    if (project.innoPhase) {
-      doc.text(`Innovation Phase: ${project.innoPhase}`, margin, yPos);
-    }
-    if (project.category) {
-      doc.text(`Category: ${project.category}`, pageWidth / 2, yPos);
-    }
-    yPos += 6;
+  if (project.businessOutcome) {
+    addLabelValue("Business Outcome", project.businessOutcome);
+    yPos += 5;
   }
-  
-  if (project.requestedBy || project.businessOutcome) {
-    if (project.requestedBy) {
-      doc.text(`Requested By: ${project.requestedBy}`, margin, yPos);
-    }
-    if (project.businessOutcome) {
-      doc.text(`Business Outcome: ${project.businessOutcome}`, pageWidth / 2, yPos);
-    }
-    yPos += 6;
-  }
-  
   if (project.levelOfEffort) {
-    doc.text(`Level of Effort: ${project.levelOfEffort}`, margin, yPos);
-    yPos += 6;
+    addLabelValue("Level of Effort", project.levelOfEffort);
+    yPos += 5;
+  }
+  if (project.requestedBy) {
+    addLabelValue("Requested By", project.requestedBy);
+    yPos += 5;
   }
   
   yPos += 4;
-  addDivider();
   
-  // Problem to Solve section
+  // Dates
+  if (project.startDate || project.endDate) {
+    checkPageBreak(15);
+    doc.setFont("helvetica", "bold");
+    doc.text("Project Dates:", margin, yPos);
+    yPos += 5;
+    doc.setFont("helvetica", "normal");
+    if (project.startDate) {
+      doc.text(`Start: ${format(new Date(project.startDate), "PPP")}`, margin + 5, yPos);
+    }
+    if (project.endDate) {
+      doc.text(`End: ${format(new Date(project.endDate), "PPP")}`, pageWidth / 2, yPos);
+    }
+    yPos += 8;
+  }
+  
+  // ===== PROJECT LEADERSHIP =====
+  if (project.staffLead || project.designConsultant || project.projectTeamLeader || project.charterApprover) {
+    checkPageBreak(30);
+    addSectionHeader("Project Leadership");
+    doc.setFontSize(9);
+    doc.setTextColor(...theme.muted);
+    
+    if (project.staffLead) {
+      addLabelValue("Staff Lead", project.staffLead.name);
+      yPos += 5;
+    }
+    if (project.designConsultant) {
+      addLabelValue("Design Consultant", project.designConsultant.name);
+      yPos += 5;
+    }
+    if (project.projectTeamLeader) {
+      addLabelValue("Project Team Leader", project.projectTeamLeader.name);
+      yPos += 5;
+    }
+    if (project.charterApprover) {
+      addLabelValue("Charter Approver", project.charterApprover);
+      yPos += 5;
+    }
+    yPos += 4;
+  }
+  
+  // ===== STAKEHOLDERS =====
+  const hasStakeholders = (project.designStakeholders && project.designStakeholders.length > 0) || 
+                          (project.enterpriseStakeholders && project.enterpriseStakeholders.length > 0);
+  
+  if (hasStakeholders) {
+    checkPageBreak(40);
+    addSectionHeader("Stakeholders");
+    
+    if (project.designStakeholders && project.designStakeholders.length > 0) {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.text("Design Stakeholders:", margin, yPos);
+      yPos += 5;
+      
+      const designStakeholderData = project.designStakeholders.map(s => [
+        s.person.name,
+        s.person.email || "—",
+        s.levelOfEffort || "—"
+      ]);
+      
+      autoTable(doc, {
+        startY: yPos,
+        head: [["Name", "Email", "Level of Effort"]],
+        body: designStakeholderData,
+        margin: { left: margin, right: margin },
+        theme: "grid",
+        styles: { fontSize: 8, cellPadding: 2, lineColor: theme.border, lineWidth: 0.2 },
+        headStyles: { fillColor: theme.primary, textColor: 255, fontStyle: "bold" },
+        alternateRowStyles: { fillColor: theme.zebra },
+      });
+      yPos = (doc as any).lastAutoTable.finalY + 8;
+    }
+    
+    if (project.enterpriseStakeholders && project.enterpriseStakeholders.length > 0) {
+      checkPageBreak(30);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.text("Enterprise Stakeholders:", margin, yPos);
+      yPos += 5;
+      
+      const enterpriseStakeholderData = project.enterpriseStakeholders.map(s => [
+        s.person.name,
+        s.person.email || "—",
+        s.levelOfEffort || "—"
+      ]);
+      
+      autoTable(doc, {
+        startY: yPos,
+        head: [["Name", "Email", "Level of Effort"]],
+        body: enterpriseStakeholderData,
+        margin: { left: margin, right: margin },
+        theme: "grid",
+        styles: { fontSize: 8, cellPadding: 2, lineColor: theme.border, lineWidth: 0.2 },
+        headStyles: { fillColor: theme.primary, textColor: 255, fontStyle: "bold" },
+        alternateRowStyles: { fillColor: theme.zebra },
+      });
+      yPos = (doc as any).lastAutoTable.finalY + 8;
+    }
+  }
+  
+  // ===== PROBLEM TO SOLVE =====
   if (project.problemToSolve) {
+    checkPageBreak(30);
     addSectionHeader("Problem to Solve");
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
@@ -144,8 +238,21 @@ export async function exportProjectToPDF(project: Project) {
     yPos += problemLines.length * 5 + 8;
   }
   
-  // Additional Info section
+  // ===== STRATEGIC FIT =====
+  if (project.strategicFit) {
+    checkPageBreak(30);
+    addSectionHeader("Strategic Fit");
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(...theme.muted);
+    const fitLines = doc.splitTextToSize(project.strategicFit, contentWidth);
+    doc.text(fitLines, margin, yPos);
+    yPos += fitLines.length * 5 + 8;
+  }
+  
+  // ===== ADDITIONAL INFO =====
   if (project.additionalInfo) {
+    checkPageBreak(30);
     addSectionHeader("Additional Information");
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
@@ -155,42 +262,52 @@ export async function exportProjectToPDF(project: Project) {
     yPos += infoLines.length * 5 + 8;
   }
   
-  // Budget section
-  if (project.budget) {
-    addSectionHeader("Budget Overview");
+  // ===== EXPECTED OUTCOMES =====
+  const hasOutcomes = project.customerOutcome || project.operatorOutcome || project.cfaOutcome;
+  
+  if (hasOutcomes) {
+    checkPageBreak(40);
+    addSectionHeader("Expected Outcomes");
     
-    const formatCurrency = (amount: number) => 
-      new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(amount);
+    const outcomeData: string[][] = [];
+    
+    if (project.customerOutcome) {
+      outcomeData.push([
+        "Customer",
+        project.customerOutcome.expectedOutcome || "—",
+        project.customerOutcome.howWeKnow || "—"
+      ]);
+    }
+    if (project.operatorOutcome) {
+      outcomeData.push([
+        "Operator",
+        project.operatorOutcome.expectedOutcome || "—",
+        project.operatorOutcome.howWeKnow || "—"
+      ]);
+    }
+    if (project.cfaOutcome) {
+      outcomeData.push([
+        "CFA, Inc.",
+        project.cfaOutcome.expectedOutcome || "—",
+        project.cfaOutcome.howWeKnow || "—"
+      ]);
+    }
     
     autoTable(doc, {
       startY: yPos,
-      head: [["Budgeted", "Committed", "Actual", "Remaining"]],
-      body: [[
-        formatCurrency(project.budget.budgeted),
-        formatCurrency(project.budget.committed),
-        formatCurrency(project.budget.actual),
-        formatCurrency(project.budget.budgeted - project.budget.actual)
-      ]],
+      head: [["For", "Expected Outcome", "How We Know It's Working"]],
+      body: outcomeData,
       margin: { left: margin, right: margin },
       theme: "grid",
-      styles: {
-        fontSize: 9,
-        cellPadding: 3,
-        halign: 'center',
-        lineColor: theme.border,
-        lineWidth: 0.2,
-      },
-      headStyles: {
-        fillColor: theme.primary,
-        textColor: 255,
-        fontStyle: "bold",
-      },
+      styles: { fontSize: 8, cellPadding: 3, overflow: 'linebreak', lineColor: theme.border, lineWidth: 0.2 },
+      headStyles: { fillColor: theme.primary, textColor: 255, fontStyle: "bold" },
+      alternateRowStyles: { fillColor: theme.zebra },
+      columnStyles: { 0: { cellWidth: 25 }, 1: { cellWidth: 'auto' }, 2: { cellWidth: 50 } },
     });
-    
     yPos = (doc as any).lastAutoTable.finalY + 10;
   }
   
-  // Milestones section
+  // ===== MILESTONES =====
   if (project.milestones && project.milestones.length > 0) {
     checkPageBreak(40);
     addSectionHeader("Milestones");
@@ -208,75 +325,67 @@ export async function exportProjectToPDF(project: Project) {
       body: tableData,
       margin: { left: margin, right: margin },
       theme: "grid",
-      styles: {
-        fontSize: 8,
-        cellPadding: 2,
-        overflow: 'linebreak',
-        lineColor: theme.border,
-        lineWidth: 0.2,
-      },
-      headStyles: {
-        fillColor: theme.primary,
-        textColor: 255,
-        fontStyle: "bold",
-      },
-      alternateRowStyles: {
-        fillColor: theme.zebra,
-      },
-      columnStyles: {
-        0: { cellWidth: 40 },
-        1: { cellWidth: 28, halign: 'center' },
-        2: { cellWidth: 25, halign: 'center' },
-        3: { cellWidth: 'auto' },
-      },
+      styles: { fontSize: 8, cellPadding: 2, overflow: 'linebreak', lineColor: theme.border, lineWidth: 0.2 },
+      headStyles: { fillColor: theme.primary, textColor: 255, fontStyle: "bold" },
+      alternateRowStyles: { fillColor: theme.zebra },
+      columnStyles: { 0: { cellWidth: 40 }, 1: { cellWidth: 28, halign: 'center' }, 2: { cellWidth: 25, halign: 'center' }, 3: { cellWidth: 'auto' } },
     });
-    
     yPos = (doc as any).lastAutoTable.finalY + 10;
   }
   
-  // Accomplishments section
-  if (project.accomplishments && project.accomplishments.length > 0) {
+  // ===== BUDGET =====
+  if (project.budget) {
     checkPageBreak(40);
-    addSectionHeader("Accomplishments");
+    addSectionHeader("Budget Overview");
     
-    const accTableData = project.accomplishments.map(acc => [
-      format(new Date(acc.date), "MM/dd/yyyy"),
-      acc.description,
-      acc.addedBy.name
-    ]);
+    const formatCurrency = (amount: number) => 
+      new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(amount);
     
     autoTable(doc, {
       startY: yPos,
-      head: [["Date", "Accomplishment", "Added By"]],
-      body: accTableData,
+      head: [["Budgeted", "Committed", "Actual", "Remaining"]],
+      body: [[
+        formatCurrency(project.budget.budgeted),
+        formatCurrency(project.budget.committed),
+        formatCurrency(project.budget.actual),
+        formatCurrency(project.budget.budgeted - project.budget.actual)
+      ]],
       margin: { left: margin, right: margin },
       theme: "grid",
-      styles: {
-        fontSize: 8,
-        cellPadding: 2,
-        overflow: 'linebreak',
-        lineColor: theme.border,
-        lineWidth: 0.2,
-      },
-      headStyles: {
-        fillColor: theme.primary,
-        textColor: 255,
-        fontStyle: "bold",
-      },
-      alternateRowStyles: {
-        fillColor: theme.zebra,
-      },
-      columnStyles: {
-        0: { cellWidth: 28, halign: 'center' },
-        1: { cellWidth: 'auto' },
-        2: { cellWidth: 30 },
-      },
+      styles: { fontSize: 9, cellPadding: 3, halign: 'center', lineColor: theme.border, lineWidth: 0.2 },
+      headStyles: { fillColor: theme.primary, textColor: 255, fontStyle: "bold" },
     });
+    yPos = (doc as any).lastAutoTable.finalY + 8;
     
-    yPos = (doc as any).lastAutoTable.finalY + 10;
+    // Invoices
+    if (project.budget.invoices && project.budget.invoices.length > 0) {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.text("Invoices:", margin, yPos);
+      yPos += 5;
+      
+      const invoiceData = project.budget.invoices.map(inv => [
+        inv.invoiceNumber,
+        inv.description,
+        formatCurrency(inv.amount),
+        format(new Date(inv.date), "MM/dd/yyyy")
+      ]);
+      
+      autoTable(doc, {
+        startY: yPos,
+        head: [["Invoice #", "Description", "Amount", "Date"]],
+        body: invoiceData,
+        margin: { left: margin, right: margin },
+        theme: "grid",
+        styles: { fontSize: 8, cellPadding: 2, lineColor: theme.border, lineWidth: 0.2 },
+        headStyles: { fillColor: theme.primary, textColor: 255, fontStyle: "bold" },
+        alternateRowStyles: { fillColor: theme.zebra },
+      });
+      yPos = (doc as any).lastAutoTable.finalY + 10;
+    }
   }
   
-  // Resource Allocation section
+  // ===== RESOURCE ALLOCATION =====
   if (project.resourceNeeds && project.resourceNeeds.length > 0) {
     checkPageBreak(40);
     addSectionHeader("Resource Allocation");
@@ -285,8 +394,7 @@ export async function exportProjectToPDF(project: Project) {
       resource.person.name,
       resource.role,
       `${resource.allocation}%`,
-      resource.availability === 'green' ? 'Available' : 
-        resource.availability === 'yellow' ? 'Limited' : 'Unavailable'
+      resource.availability === 'green' ? 'Available' : resource.availability === 'yellow' ? 'Limited' : 'Unavailable'
     ]);
     
     autoTable(doc, {
@@ -295,33 +403,15 @@ export async function exportProjectToPDF(project: Project) {
       body: resourceTableData,
       margin: { left: margin, right: margin },
       theme: "grid",
-      styles: {
-        fontSize: 8,
-        cellPadding: 2,
-        overflow: 'linebreak',
-        lineColor: theme.border,
-        lineWidth: 0.2,
-      },
-      headStyles: {
-        fillColor: theme.primary,
-        textColor: 255,
-        fontStyle: "bold",
-      },
-      alternateRowStyles: {
-        fillColor: theme.zebra,
-      },
-      columnStyles: {
-        0: { cellWidth: 50 },
-        1: { cellWidth: 40, halign: 'center' },
-        2: { cellWidth: 30, halign: 'center' },
-        3: { cellWidth: 'auto', halign: 'center' },
-      },
+      styles: { fontSize: 8, cellPadding: 2, overflow: 'linebreak', lineColor: theme.border, lineWidth: 0.2 },
+      headStyles: { fillColor: theme.primary, textColor: 255, fontStyle: "bold" },
+      alternateRowStyles: { fillColor: theme.zebra },
+      columnStyles: { 0: { cellWidth: 50 }, 1: { cellWidth: 40, halign: 'center' }, 2: { cellWidth: 30, halign: 'center' }, 3: { cellWidth: 'auto', halign: 'center' } },
     });
-    
     yPos = (doc as any).lastAutoTable.finalY + 10;
   }
   
-  // Project Materials section
+  // ===== PROJECT MATERIALS =====
   if (project.materials && project.materials.length > 0) {
     checkPageBreak(40);
     addSectionHeader("Project Materials");
@@ -339,33 +429,40 @@ export async function exportProjectToPDF(project: Project) {
       body: materialsTableData,
       margin: { left: margin, right: margin },
       theme: "grid",
-      styles: {
-        fontSize: 8,
-        cellPadding: 2,
-        overflow: 'linebreak',
-        lineColor: theme.border,
-        lineWidth: 0.2,
-      },
-      headStyles: {
-        fillColor: theme.primary,
-        textColor: 255,
-        fontStyle: "bold",
-      },
-      alternateRowStyles: {
-        fillColor: theme.zebra,
-      },
-      columnStyles: {
-        0: { cellWidth: 'auto' },
-        1: { cellWidth: 30, halign: 'center' },
-        2: { cellWidth: 35 },
-        3: { cellWidth: 28, halign: 'center' },
-      },
+      styles: { fontSize: 8, cellPadding: 2, overflow: 'linebreak', lineColor: theme.border, lineWidth: 0.2 },
+      headStyles: { fillColor: theme.primary, textColor: 255, fontStyle: "bold" },
+      alternateRowStyles: { fillColor: theme.zebra },
+      columnStyles: { 0: { cellWidth: 'auto' }, 1: { cellWidth: 30, halign: 'center' }, 2: { cellWidth: 35 }, 3: { cellWidth: 28, halign: 'center' } },
     });
-    
     yPos = (doc as any).lastAutoTable.finalY + 10;
   }
   
-  // Collaboration Notes section
+  // ===== ACCOMPLISHMENTS =====
+  if (project.accomplishments && project.accomplishments.length > 0) {
+    checkPageBreak(40);
+    addSectionHeader("Accomplishments");
+    
+    const accTableData = project.accomplishments.map(acc => [
+      format(new Date(acc.date), "MM/dd/yyyy"),
+      acc.description,
+      acc.addedBy.name
+    ]);
+    
+    autoTable(doc, {
+      startY: yPos,
+      head: [["Date", "Accomplishment", "Added By"]],
+      body: accTableData,
+      margin: { left: margin, right: margin },
+      theme: "grid",
+      styles: { fontSize: 8, cellPadding: 2, overflow: 'linebreak', lineColor: theme.border, lineWidth: 0.2 },
+      headStyles: { fillColor: theme.primary, textColor: 255, fontStyle: "bold" },
+      alternateRowStyles: { fillColor: theme.zebra },
+      columnStyles: { 0: { cellWidth: 28, halign: 'center' }, 1: { cellWidth: 'auto' }, 2: { cellWidth: 30 } },
+    });
+    yPos = (doc as any).lastAutoTable.finalY + 10;
+  }
+  
+  // ===== COLLABORATION NOTES =====
   if (project.collaborationNotes && project.collaborationNotes.length > 0) {
     checkPageBreak(40);
     addSectionHeader("Collaboration Notes");
@@ -382,25 +479,48 @@ export async function exportProjectToPDF(project: Project) {
       body: notesTableData,
       margin: { left: margin, right: margin },
       theme: "grid",
-      styles: {
-        fontSize: 8,
-        cellPadding: 2,
-        overflow: 'linebreak',
-        lineColor: theme.border,
-        lineWidth: 0.2,
-      },
-      headStyles: {
-        fillColor: theme.primary,
-        textColor: 255,
-        fontStyle: "bold",
-      },
-      alternateRowStyles: {
-        fillColor: theme.zebra,
-      },
-      columnStyles: {
-        0: { cellWidth: 28, halign: 'center' },
-        1: { cellWidth: 35 },
-        2: { cellWidth: 'auto' },
+      styles: { fontSize: 8, cellPadding: 2, overflow: 'linebreak', lineColor: theme.border, lineWidth: 0.2 },
+      headStyles: { fillColor: theme.primary, textColor: 255, fontStyle: "bold" },
+      alternateRowStyles: { fillColor: theme.zebra },
+      columnStyles: { 0: { cellWidth: 28, halign: 'center' }, 1: { cellWidth: 35 }, 2: { cellWidth: 'auto' } },
+    });
+    yPos = (doc as any).lastAutoTable.finalY + 10;
+  }
+  
+  // ===== CHANGE HISTORY =====
+  if (project.changeHistory && project.changeHistory.length > 0) {
+    checkPageBreak(40);
+    addSectionHeader("Change History");
+    
+    const sortedChanges = [...project.changeHistory].sort(
+      (a, b) => new Date(b.changedAt).getTime() - new Date(a.changedAt).getTime()
+    );
+    
+    const historyTableData = sortedChanges.map(change => [
+      format(new Date(change.changedAt), "MM/dd/yyyy HH:mm"),
+      change.changedBy.name,
+      change.fieldName || (["status_change", "rejection", "archive"].includes(change.changeType) ? "Status" : "Field"),
+      change.previousValue || "—",
+      change.newValue || "—",
+      change.reason || "—"
+    ]);
+    
+    autoTable(doc, {
+      startY: yPos,
+      head: [["Date", "Changed By", "Field", "Previous", "New", "Reason"]],
+      body: historyTableData,
+      margin: { left: margin, right: margin },
+      theme: "grid",
+      styles: { fontSize: 7, cellPadding: 2, overflow: 'linebreak', lineColor: theme.border, lineWidth: 0.2 },
+      headStyles: { fillColor: theme.primary, textColor: 255, fontStyle: "bold" },
+      alternateRowStyles: { fillColor: theme.zebra },
+      columnStyles: { 
+        0: { cellWidth: 28 }, 
+        1: { cellWidth: 25 }, 
+        2: { cellWidth: 22 }, 
+        3: { cellWidth: 25 }, 
+        4: { cellWidth: 25 }, 
+        5: { cellWidth: 'auto' } 
       },
     });
   }
@@ -414,17 +534,8 @@ export async function exportProjectToPDF(project: Project) {
     doc.setFontSize(8);
     doc.setFont("helvetica", "italic");
     doc.setTextColor(...theme.muted);
-    doc.text(
-      `Generated on ${timestamp}`,
-      margin,
-      pageHeight - 10
-    );
-    doc.text(
-      `Page ${i} of ${pageCount}`,
-      pageWidth - margin,
-      pageHeight - 10,
-      { align: "right" }
-    );
+    doc.text(`Generated on ${timestamp}`, margin, pageHeight - 10);
+    doc.text(`Page ${i} of ${pageCount}`, pageWidth - margin, pageHeight - 10, { align: "right" });
   }
   
   // Save the PDF
