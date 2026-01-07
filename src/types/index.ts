@@ -147,6 +147,8 @@ export interface Project {
   innoPhase?: InnoPhase;
   // Traffic light status (Red/Yellow/Green)
   status: TrafficLightStatus;
+  // Request attention flag - for leadership to request updates
+  requiresAttention?: boolean;
   // Core fields
   functionalArea?: FunctionalArea;
   restaurantArea?: RestaurantArea;

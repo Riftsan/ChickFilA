@@ -9,7 +9,8 @@ import {
   Archive, 
   XCircle,
   Download, 
-  UtensilsCrossed
+  UtensilsCrossed,
+  AlertCircle
 } from "lucide-react";
 import {
   getProjectById,
@@ -44,13 +45,15 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { MilestoneTimeline } from "@/components/MilestoneTimeline";
 import { BudgetCard } from "@/components/BudgetCard";
 import { BudgetForm } from "@/components/BudgetForm";
+import { BudgetDetailManager } from "@/components/BudgetDetailManager";
 import { ResourceAllocation } from "@/components/ResourceAllocation";
 import { ResourceForm } from "@/components/ResourceForm";
-import { AccomplishmentsList } from "@/components/AccomplishmentsList";
+import { AccomplishmentsManager } from "@/components/AccomplishmentsManager";
 import { ProjectMaterials } from "@/components/ProjectMaterials";
 import { CollaborationNotes } from "@/components/CollaborationNotes";
 import { ProjectCharterOverview } from "@/components/ProjectCharterOverview";
 import { ChangeHistory } from "@/components/ChangeHistory";
+import { Switch } from "@/components/ui/switch";
 
 export default function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
@@ -319,7 +322,15 @@ export default function ProjectDetail() {
                   <UtensilsCrossed className="h-5 w-5" />
                 </div>
                 <div>
-                  <h1 className="text-2xl font-bold tracking-tight">{project.title}</h1>
+                  <div className="flex items-center gap-2">
+                    <h1 className="text-2xl font-bold tracking-tight">{project.title}</h1>
+                    {project.requiresAttention && (
+                      <Badge className="bg-yellow-500 text-yellow-900 hover:bg-yellow-500">
+                        <AlertCircle className="h-3 w-3 mr-1" />
+                        Attention Requested
+                      </Badge>
+                    )}
+                  </div>
                   <p className="text-sm text-primary-foreground/80 mt-0.5">
                     Last updated {format(new Date(project.lastUpdated), "PPP")}
                   </p>
@@ -327,7 +338,22 @@ export default function ProjectDetail() {
               </div>
             </div>
             
+            {/* Attention Flag Toggle */}
             <div className="flex items-center gap-3">
+              {canEdit && !isEditing && (
+                <div className="flex items-center gap-2 mr-2 px-3 py-1.5 rounded-lg bg-primary-foreground/10">
+                  <Label htmlFor="attention-flag" className="text-sm text-primary-foreground cursor-pointer">
+                    Request Attention
+                  </Label>
+                  <Switch
+                    id="attention-flag"
+                    checked={project.requiresAttention || false}
+                    onCheckedChange={(checked) => {
+                      updateProjectMutation.mutate({ requiresAttention: checked });
+                    }}
+                  />
+                </div>
+              )}
               <Button 
                 variant="outline" 
                 onClick={handleExportPDF}
@@ -431,9 +457,28 @@ export default function ProjectDetail() {
 
               {/* Accomplishments & Collaboration */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {project.accomplishments && project.accomplishments.length > 0 && (
-                  <AccomplishmentsList accomplishments={project.accomplishments} />
-                )}
+                <AccomplishmentsManager 
+                  accomplishments={project.accomplishments || []}
+                  editable={canEdit}
+                  onAdd={(accomplishment) => {
+                    const newAccomplishment = {
+                      ...accomplishment,
+                      id: `acc-${Date.now()}`
+                    };
+                    const updated = [...(project.accomplishments || []), newAccomplishment];
+                    updateProjectMutation.mutate({ accomplishments: updated });
+                  }}
+                  onEdit={(id, updates) => {
+                    const updated = (project.accomplishments || []).map(a =>
+                      a.id === id ? { ...a, ...updates } : a
+                    );
+                    updateProjectMutation.mutate({ accomplishments: updated });
+                  }}
+                  onDelete={(id) => {
+                    const updated = (project.accomplishments || []).filter(a => a.id !== id);
+                    updateProjectMutation.mutate({ accomplishments: updated });
+                  }}
+                />
                 <CollaborationNotes 
                   notes={project.collaborationNotes || []}
                   editable={canEdit}
@@ -493,16 +538,22 @@ export default function ProjectDetail() {
                     <RoleGuard>
                       <div className="flex justify-end">
                         <Button onClick={() => setIsEditingBudget(true)}>
-                          {project.budget ? "Edit Budget" : "Add Budget"}
+                          {project.budget ? "Edit Base Budget" : "Set Up Budget"}
                         </Button>
                       </div>
                     </RoleGuard>
                     
                     {project.budget ? (
-                      <BudgetCard budget={project.budget} />
+                      <BudgetDetailManager 
+                        budget={project.budget}
+                        editable={canEdit}
+                        onUpdate={(budget) => {
+                          updateProjectMutation.mutate({ budget });
+                        }}
+                      />
                     ) : (
                       <Card className="p-6 text-center text-muted-foreground">
-                        No budget information available
+                        No budget information available. Click "Set Up Budget" to add budgeted amount.
                       </Card>
                     )}
                   </>

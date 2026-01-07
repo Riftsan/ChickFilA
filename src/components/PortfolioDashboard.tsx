@@ -125,85 +125,85 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* KPI Cards Row */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        <Card className="p-4 border-2 hover:shadow-medium transition-shadow">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary/10">
-              <BarChart3 className="h-5 w-5 text-primary" />
+      {/* KPI Cards Row - Responsive */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+        <Card className="p-3 sm:p-4 border-2 hover:shadow-medium transition-shadow">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="p-1.5 sm:p-2 rounded-lg bg-primary/10">
+              <BarChart3 className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Total</p>
-              <p className="text-2xl font-bold">{stats.projectCount}</p>
+              <p className="text-xl sm:text-2xl font-bold">{stats.projectCount}</p>
             </div>
           </div>
         </Card>
 
-        <Card className="p-4 border-2 hover:shadow-medium transition-shadow bg-blue-50">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-blue-100">
-              <Inbox className="h-5 w-5 text-blue-600" />
+        <Card className="p-3 sm:p-4 border-2 hover:shadow-medium transition-shadow bg-blue-50">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="p-1.5 sm:p-2 rounded-lg bg-blue-100">
+              <Inbox className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">To Be Considered</p>
-              <p className="text-2xl font-bold text-blue-700">{stats.commitmentLevelCounts["To Be Considered"]}</p>
+              <p className="text-xs text-muted-foreground">To Consider</p>
+              <p className="text-xl sm:text-2xl font-bold text-blue-700">{stats.commitmentLevelCounts["To Be Considered"]}</p>
             </div>
           </div>
         </Card>
 
-        <Card className="p-4 border-2 hover:shadow-medium transition-shadow">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-purple-100">
-              <CalendarPlus className="h-5 w-5 text-purple-600" />
+        <Card className="p-3 sm:p-4 border-2 hover:shadow-medium transition-shadow">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="p-1.5 sm:p-2 rounded-lg bg-purple-100">
+              <CalendarPlus className="h-4 w-4 sm:h-5 sm:w-5 text-purple-600" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground">New This Week</p>
-              <p className="text-2xl font-bold text-purple-700">{stats.newRequestsThisWeek}</p>
+              <p className="text-xl sm:text-2xl font-bold text-purple-700">{stats.newRequestsThisWeek}</p>
             </div>
           </div>
         </Card>
 
-        <Card className="p-4 border-2 hover:shadow-medium transition-shadow">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-green-100">
-              <TrendingUp className="h-5 w-5 text-green-600" />
+        <Card className="p-3 sm:p-4 border-2 hover:shadow-medium transition-shadow">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="p-1.5 sm:p-2 rounded-lg bg-green-100">
+              <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5 text-green-600" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Green</p>
-              <p className="text-2xl font-bold">{stats.statusCounts["Green"]}</p>
+              <p className="text-xl sm:text-2xl font-bold">{stats.statusCounts["Green"]}</p>
             </div>
           </div>
         </Card>
 
-        <Card className="p-4 border-2 hover:shadow-medium transition-shadow">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-yellow-100">
-              <AlertTriangle className="h-5 w-5 text-yellow-600" />
+        <Card className="p-3 sm:p-4 border-2 hover:shadow-medium transition-shadow">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="p-1.5 sm:p-2 rounded-lg bg-yellow-100">
+              <AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5 text-yellow-600" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Yellow</p>
-              <p className="text-2xl font-bold">{stats.statusCounts["Yellow"]}</p>
+              <p className="text-xl sm:text-2xl font-bold">{stats.statusCounts["Yellow"]}</p>
             </div>
           </div>
         </Card>
 
-        <Card className="p-4 border-2 hover:shadow-medium transition-shadow">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-red-100">
-              <Clock className="h-5 w-5 text-red-600" />
+        <Card className="p-3 sm:p-4 border-2 hover:shadow-medium transition-shadow">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="p-1.5 sm:p-2 rounded-lg bg-red-100">
+              <Clock className="h-4 w-4 sm:h-5 sm:w-5 text-red-600" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Red</p>
-              <p className="text-2xl font-bold">{stats.statusCounts["Red"]}</p>
+              <p className="text-xl sm:text-2xl font-bold">{stats.statusCounts["Red"]}</p>
             </div>
           </div>
         </Card>
       </div>
 
-      {/* Budget & Status Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Budget & Status Row - Stack on mobile */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* Budget Summary */}
-        <Card className="p-6 border-2">
+        <Card className="p-4 sm:p-6 border-2">
           <div className="flex items-center gap-2 mb-4">
             <DollarSign className="h-5 w-5 text-primary" />
             <h3 className="text-lg font-semibold">Budget Summary</h3>
@@ -243,21 +243,21 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
         </Card>
 
         {/* Project Status Distribution */}
-        <Card className="p-6 border-2">
+        <Card className="p-4 sm:p-6 border-2">
           <div className="flex items-center gap-2 mb-4">
             <BarChart3 className="h-5 w-5 text-primary" />
             <h3 className="text-lg font-semibold">Status Distribution</h3>
           </div>
           
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
             {(Object.entries(stats.statusCounts) as [TrafficLightStatus, number][]).map(([status, count]) => {
               const config = statusConfig[status] || statusConfig["Not Assigned"];
               const Icon = config.icon;
               return (
-                <div key={status} className={cn("flex flex-col items-center gap-2 p-4 rounded-lg", config.bgColor)}>
-                  <Icon className={cn("h-6 w-6", config.color)} />
-                  <span className="text-2xl font-bold">{count}</span>
-                  <span className="text-sm font-medium">{status}</span>
+                <div key={status} className={cn("flex flex-col items-center gap-1 sm:gap-2 p-2 sm:p-4 rounded-lg", config.bgColor)}>
+                  <Icon className={cn("h-5 w-5 sm:h-6 sm:w-6", config.color)} />
+                  <span className="text-lg sm:text-2xl font-bold">{count}</span>
+                  <span className="text-xs sm:text-sm font-medium text-center">{status}</span>
                 </div>
               );
             })}
@@ -266,44 +266,44 @@ export function PortfolioDashboard({ projects, selectedAreas }: PortfolioDashboa
       </div>
 
       {/* Commitment & Functional Area Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* Commitment Level */}
-        <Card className="p-6 border-2">
+        <Card className="p-4 sm:p-6 border-2">
           <h3 className="text-lg font-semibold mb-4">Commitment Level</h3>
-          <div className="flex gap-3 flex-wrap">
-            <div className="flex-1 min-w-[80px] text-center p-4 rounded-lg bg-blue-100 border-2 border-blue-200">
-              <p className="text-2xl font-bold text-blue-700">{stats.commitmentLevelCounts["To Be Considered"]}</p>
-              <p className="text-xs text-muted-foreground mt-1">To Be Considered</p>
+          <div className="grid grid-cols-2 sm:flex gap-2 sm:gap-3 sm:flex-wrap">
+            <div className="text-center p-3 sm:p-4 rounded-lg bg-blue-100 border-2 border-blue-200 sm:flex-1 sm:min-w-[80px]">
+              <p className="text-xl sm:text-2xl font-bold text-blue-700">{stats.commitmentLevelCounts["To Be Considered"]}</p>
+              <p className="text-xs text-muted-foreground mt-1">To Consider</p>
             </div>
-            <div className="flex-1 min-w-[80px] text-center p-4 rounded-lg bg-green-100 border-2 border-green-200">
-              <p className="text-2xl font-bold text-green-700">{stats.commitmentLevelCounts.High}</p>
+            <div className="text-center p-3 sm:p-4 rounded-lg bg-green-100 border-2 border-green-200 sm:flex-1 sm:min-w-[80px]">
+              <p className="text-xl sm:text-2xl font-bold text-green-700">{stats.commitmentLevelCounts.High}</p>
               <p className="text-xs text-muted-foreground mt-1">High</p>
             </div>
-            <div className="flex-1 min-w-[80px] text-center p-4 rounded-lg bg-yellow-100 border-2 border-yellow-200">
-              <p className="text-2xl font-bold text-yellow-700">{stats.commitmentLevelCounts["On Deck"]}</p>
+            <div className="text-center p-3 sm:p-4 rounded-lg bg-yellow-100 border-2 border-yellow-200 sm:flex-1 sm:min-w-[80px]">
+              <p className="text-xl sm:text-2xl font-bold text-yellow-700">{stats.commitmentLevelCounts["On Deck"]}</p>
               <p className="text-xs text-muted-foreground mt-1">On Deck</p>
             </div>
-            <div className="flex-1 min-w-[80px] text-center p-4 rounded-lg bg-muted border-2">
-              <p className="text-2xl font-bold">{stats.commitmentLevelCounts.Backlog}</p>
+            <div className="text-center p-3 sm:p-4 rounded-lg bg-muted border-2 sm:flex-1 sm:min-w-[80px]">
+              <p className="text-xl sm:text-2xl font-bold">{stats.commitmentLevelCounts.Backlog}</p>
               <p className="text-xs text-muted-foreground mt-1">Backlog</p>
             </div>
           </div>
         </Card>
 
         {/* Functional Area Distribution */}
-        <Card className="p-6 border-2">
+        <Card className="p-4 sm:p-6 border-2">
           <h3 className="text-lg font-semibold mb-4">By Functional Area</h3>
           <div className="flex flex-wrap gap-2">
             {(Object.entries(stats.functionalAreaCounts) as [FunctionalArea, number][]).map(([area, count]) => (
               <div 
                 key={area} 
                 className={cn(
-                  "flex items-center gap-2 px-3 py-2 rounded-lg border-2",
+                  "flex items-center gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg border-2 text-sm",
                   selectedAreas.includes(area) ? "border-primary bg-primary/10" : "border-muted"
                 )}
               >
                 <span className="font-medium">{area}</span>
-                <Badge variant={selectedAreas.includes(area) ? "default" : "secondary"}>
+                <Badge variant={selectedAreas.includes(area) ? "default" : "secondary"} className="text-xs">
                   {count}
                 </Badge>
               </div>
