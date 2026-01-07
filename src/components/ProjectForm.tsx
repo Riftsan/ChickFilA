@@ -423,22 +423,6 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
         
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
-            <div>
-              <FieldLabel htmlFor="category" label="Category" />
-              <Select
-                value={form.watch("category") || ""}
-                onValueChange={(value) => form.setValue("category", value as ProjectCategory)}
-              >
-                <SelectTrigger className="mt-1">
-                  <SelectValue placeholder="Select category..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {PROJECT_CATEGORIES.map(cat => (
-                    <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
             
             <div>
               <FieldLabel htmlFor="businessOutcome" label="Deliverable" />
