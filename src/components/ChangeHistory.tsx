@@ -67,7 +67,7 @@ export function ChangeHistory({ changes }: ChangeHistoryProps) {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm text-muted-foreground">{config.label}:</span>
                     <Badge variant="secondary" className={config.color}>
-                      {change.fieldName || config.label}
+                      {change.fieldName || (["status_change", "rejection", "archive"].includes(change.changeType) ? "Status" : config.label)}
                     </Badge>
                   </div>
                   
