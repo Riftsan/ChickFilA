@@ -277,8 +277,8 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
             </Popover>
           </div>
           
-          <div className="grid grid-cols-2 gap-4">
-            {isEditing && (
+          {isEditing && (
+            <div className="grid grid-cols-2 gap-4">
               <div>
                 <FieldLabel htmlFor="status" label="Status" />
                 <Select
@@ -295,25 +295,25 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
                   </SelectContent>
                 </Select>
               </div>
-            )}
-            
-            <div>
-              <FieldLabel htmlFor="innoPhase" label="Inno Phase" />
-              <Select
-                value={form.watch("innoPhase") || ""}
-                onValueChange={(value) => form.setValue("innoPhase", value as InnoPhase)}
-              >
-                <SelectTrigger className="mt-1">
-                  <SelectValue placeholder="Select phase..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {INNO_PHASES.map(phase => (
-                    <SelectItem key={phase} value={phase}>{phase}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              
+              <div>
+                <FieldLabel htmlFor="commitmentLevel" label="Commitment" />
+                <Select
+                  value={form.watch("commitmentLevel") || ""}
+                  onValueChange={(value) => form.setValue("commitmentLevel", value as CommitmentLevel)}
+                >
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="Select level..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {COMMITMENT_LEVELS.map(level => (
+                      <SelectItem key={level} value={level}>{level}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
-          </div>
+          )}
           
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -338,49 +338,21 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
               )}
             </div>
             
-            {isEditing && (
-              <div>
-                <FieldLabel htmlFor="commitmentLevel" label="Commitment" />
-                <Select
-                  value={form.watch("commitmentLevel") || ""}
-                  onValueChange={(value) => form.setValue("commitmentLevel", value as CommitmentLevel)}
-                >
-                  <SelectTrigger className="mt-1">
-                    <SelectValue placeholder="Select level..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {COMMITMENT_LEVELS.map(level => (
-                      <SelectItem key={level} value={level}>{level}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
-            
             <div>
-              <FieldLabel htmlFor="requiresBudget" label="Does this request require budget?" />
-              <div className="flex items-center gap-4 mt-2">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="requiresBudget"
-                    checked={requiresBudget === true}
-                    onChange={() => setRequiresBudget(true)}
-                    className="w-4 h-4 text-primary"
-                  />
-                  <span className="text-sm">Yes</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="requiresBudget"
-                    checked={requiresBudget === false}
-                    onChange={() => setRequiresBudget(false)}
-                    className="w-4 h-4 text-primary"
-                  />
-                  <span className="text-sm">No</span>
-                </label>
-              </div>
+              <FieldLabel htmlFor="innoPhase" label="Inno Phase" />
+              <Select
+                value={form.watch("innoPhase") || ""}
+                onValueChange={(value) => form.setValue("innoPhase", value as InnoPhase)}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select phase..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {INNO_PHASES.map(phase => (
+                    <SelectItem key={phase} value={phase}>{phase}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
           
@@ -419,11 +391,8 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
               </Select>
             </div>
           </div>
-        </div>
-        
-        <div className="space-y-4">
+          
           <div className="grid grid-cols-2 gap-4">
-            
             <div>
               <FieldLabel htmlFor="businessOutcome" label="Deliverable" />
               <Select
@@ -440,8 +409,36 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
                 </SelectContent>
               </Select>
             </div>
+            
+            <div>
+              <FieldLabel htmlFor="requiresBudget" label="Does this request require budget?" />
+              <div className="flex items-center gap-4 mt-2">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="requiresBudget"
+                    checked={requiresBudget === true}
+                    onChange={() => setRequiresBudget(true)}
+                    className="w-4 h-4 text-primary"
+                  />
+                  <span className="text-sm">Yes</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="requiresBudget"
+                    checked={requiresBudget === false}
+                    onChange={() => setRequiresBudget(false)}
+                    className="w-4 h-4 text-primary"
+                  />
+                  <span className="text-sm">No</span>
+                </label>
+              </div>
+            </div>
           </div>
-          
+        </div>
+        
+        <div className="space-y-4">
           {isEditing && (
             <div className="grid grid-cols-2 gap-4">
               <div>
