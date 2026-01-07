@@ -154,8 +154,10 @@ export interface Project {
   additionalInfo?: string;
   // Dates
   requestDate?: Date; // When the request came in
-  startDate?: Date;
-  endDate?: Date;
+  projectedStartDate?: Date;
+  projectedEndDate?: Date;
+  startDate?: Date; // Actual start
+  endDate?: Date; // Actual end
   sprintStart?: string; // e.g., "Q3-2025"
   lastUpdated: Date;
   // Budget

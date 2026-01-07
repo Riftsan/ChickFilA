@@ -10,7 +10,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Project, Person, TrafficLightStatus, InnoPhase, FunctionalArea, CommitmentLevel, ProjectOwnership, ProjectGroup, ProjectCategory, RestaurantArea, BusinessOutcome, RequestedBy, LevelOfEffort, Sponsor, AssessmentValidation } from "@/types";
+import { Project, Person, TrafficLightStatus, InnoPhase, FunctionalArea, CommitmentLevel, ProjectOwnership, ProjectCategory, RestaurantArea, BusinessOutcome, RequestedBy, LevelOfEffort, Sponsor, AssessmentValidation } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -44,7 +44,6 @@ const INNO_PHASES: InnoPhase[] = ["Anticipate", "Understand", "Imagine", "Protot
 const FUNCTIONAL_AREAS: FunctionalArea[] = ["FOH", "BOH", "SDT", "Generalist", "Leadership"];
 const COMMITMENT_LEVELS: CommitmentLevel[] = ["To Be Considered", "High", "On Deck", "Backlog"];
 const PROJECT_OWNERSHIPS: ProjectOwnership[] = ["Brand Led", "Design Led", "Design Led | Develop", "Stakeholder Led"];
-const PROJECT_GROUPS: ProjectGroup[] = ["Strategies", "Standards"];
 const PROJECT_CATEGORIES: ProjectCategory[] = ["SOS", "Core", "Liaisons"];
 const BUSINESS_OUTCOMES: BusinessOutcome[] = ["POV", "Strategy", "Standard", "Detail", "Pre-Defined Solution", "Consultation"];
 const REQUESTED_BY: RequestedBy[] = ["Design Consultant", "Project Leader", "Design Development Leadership", "Design Operations", "External Partner", "Other"];
@@ -61,7 +60,6 @@ const FIELD_HELP: Record<string, string> = {
   functionalArea: "The restaurant area this project impacts: FOH (Front of House), BOH (Back of House), SDT, Generalist, or Leadership.",
   commitmentLevel: "Priority level: High Priority (active work), On-Deck (next up), or Backlog (future consideration).",
   projectOwnership: "Who leads the project: Brand Led, Design Led, Design Led | Develop, or Stakeholder Led.",
-  projectGroup: "Whether this falls under Strategies or Standards.",
   category: "Project classification: SOS (Speed of Service), Core, or Liaisons.",
   businessOutcome: "Expected deliverable type: POV, Strategy, Standard, Detail, Pre-Defined Solution, or Consultation.",
   requestedBy: "The person or role who initiated this project request.",
@@ -70,8 +68,10 @@ const FIELD_HELP: Record<string, string> = {
   sponsor: "Executive sponsor: Design Leadership or Develop Leadership.",
   assessmentValidation: "Whether formal assessment and validation activities are required.",
   requestDate: "The date when this project was initially requested.",
-  startDate: "The planned or actual start date for project work.",
-  endDate: "The target completion date for the project.",
+  projectedStartDate: "The projected start date for project work.",
+  projectedEndDate: "The projected completion date for the project.",
+  startDate: "The actual start date when work began.",
+  endDate: "The actual completion date for the project.",
   sprintStart: "The sprint or quarter when active work begins (e.g., Q1-2025).",
 };
 
@@ -101,7 +101,6 @@ const createProjectSchema = (isEditing: boolean) => z.object({
     : z.enum(["FOH", "BOH", "SDT", "Generalist", "Leadership"], { required_error: "Functional area is required" }),
   commitmentLevel: z.enum(["To Be Considered", "High", "On Deck", "Backlog"]).optional(),
   projectOwnership: z.enum(["Brand Led", "Design Led", "Design Led | Develop", "Stakeholder Led"]).optional(),
-  projectGroup: z.enum(["Strategies", "Standards"]).optional(),
   category: z.enum(["SOS", "Core", "Liaisons"]).optional(),
   businessOutcome: z.enum(["POV", "Strategy", "Standard", "Detail", "Pre-Defined Solution", "Consultation"]).optional(),
   requestedBy: z.enum(["Design Consultant", "Project Leader", "Design Development Leadership", "Design Operations", "External Partner", "Other"]).optional(),
@@ -112,6 +111,8 @@ const createProjectSchema = (isEditing: boolean) => z.object({
   sponsor: z.enum(["Design Leadership", "Develop Leadership"]).optional(),
   assessmentValidation: z.enum(["Yes", "No"]).optional(),
   requestDate: z.date().optional(),
+  projectedStartDate: z.date().optional(),
+  projectedEndDate: z.date().optional(),
   startDate: z.date().optional(),
   endDate: z.date().optional(),
   sprintStart: z.string().optional(),
@@ -146,7 +147,6 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
       functionalArea: project?.functionalArea,
       commitmentLevel: project?.commitmentLevel || "To Be Considered",
       projectOwnership: project?.projectOwnership,
-      projectGroup: project?.projectGroup,
       category: project?.category,
       businessOutcome: project?.businessOutcome,
       requestedBy: project?.requestedBy,
@@ -155,6 +155,8 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
       sponsor: project?.sponsor,
       assessmentValidation: project?.assessmentValidation,
       requestDate: project?.requestDate ? new Date(project.requestDate) : new Date(),
+      projectedStartDate: project?.projectedStartDate ? new Date(project.projectedStartDate) : undefined,
+      projectedEndDate: project?.projectedEndDate ? new Date(project.projectedEndDate) : undefined,
       startDate: project?.startDate ? new Date(project.startDate) : undefined,
       endDate: project?.endDate ? new Date(project.endDate) : undefined,
       sprintStart: project?.sprintStart || "",
@@ -380,39 +382,23 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
             </div>
             
             <div>
-              <FieldLabel htmlFor="projectGroup" label="Group" />
+              <FieldLabel htmlFor="category" label="Category" />
               <Select
-                value={form.watch("projectGroup") || ""}
-                onValueChange={(value) => form.setValue("projectGroup", value as ProjectGroup)}
+                value={form.watch("category") || ""}
+                onValueChange={(value) => form.setValue("category", value as ProjectCategory)}
               >
                 <SelectTrigger className="mt-1">
-                  <SelectValue placeholder="Select group..." />
+                  <SelectValue placeholder="Select category..." />
                 </SelectTrigger>
                 <SelectContent>
-                  {PROJECT_GROUPS.map(group => (
-                    <SelectItem key={group} value={group}>{group}</SelectItem>
+                  {PROJECT_CATEGORIES.map(cat => (
+                    <SelectItem key={cat} value={cat}>{cat}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
           </div>
           
-          <div>
-            <FieldLabel htmlFor="category" label="Category" />
-            <Select
-              value={form.watch("category") || ""}
-              onValueChange={(value) => form.setValue("category", value as ProjectCategory)}
-            >
-              <SelectTrigger className="mt-1">
-                <SelectValue placeholder="Select category..." />
-              </SelectTrigger>
-              <SelectContent>
-                {PROJECT_CATEGORIES.map(cat => (
-                  <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
           
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -529,103 +515,154 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
           </div>
           
           {isEditing && (
-            <div className="grid grid-cols-3 gap-4">
+            <>
+              {/* Request Date - Read Only */}
               <div>
                 <FieldLabel htmlFor="requestDate" label="Request Date" />
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        "w-full justify-start text-left font-normal mt-1",
-                        !form.watch("requestDate") && "text-muted-foreground"
-                      )}
-                      type="button"
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {form.watch("requestDate") ? (
-                        format(form.watch("requestDate")!, "PPP")
-                      ) : (
-                        <span>Pick a date</span>
-                      )}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={form.watch("requestDate")}
-                      onSelect={(date) => date && form.setValue("requestDate", date)}
-                      initialFocus
-                      className="pointer-events-auto"
-                    />
-                  </PopoverContent>
-                </Popover>
+                <div className="flex items-center h-10 w-full rounded-md border border-input bg-muted px-3 py-2 text-sm mt-1">
+                  <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
+                  {form.watch("requestDate") ? (
+                    format(form.watch("requestDate")!, "PPP")
+                  ) : (
+                    <span className="text-muted-foreground">Not set</span>
+                  )}
+                </div>
               </div>
               
-              <div>
-                <FieldLabel htmlFor="startDate" label="Start Date" />
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        "w-full justify-start text-left font-normal mt-1",
-                        !form.watch("startDate") && "text-muted-foreground"
-                      )}
-                      type="button"
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {form.watch("startDate") ? (
-                        format(form.watch("startDate")!, "PPP")
-                      ) : (
-                        <span>Pick a date</span>
-                      )}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={form.watch("startDate")}
-                      onSelect={(date) => date && form.setValue("startDate", date)}
-                      initialFocus
-                      className="pointer-events-auto"
-                    />
-                  </PopoverContent>
-                </Popover>
+              {/* Projected Start/End */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <FieldLabel htmlFor="projectedStartDate" label="Projected Start" />
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "w-full justify-start text-left font-normal mt-1",
+                          !form.watch("projectedStartDate") && "text-muted-foreground"
+                        )}
+                        type="button"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {form.watch("projectedStartDate") ? (
+                          format(form.watch("projectedStartDate")!, "PPP")
+                        ) : (
+                          <span>Pick a date</span>
+                        )}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={form.watch("projectedStartDate")}
+                        onSelect={(date) => date && form.setValue("projectedStartDate", date)}
+                        initialFocus
+                        className="pointer-events-auto"
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+                
+                <div>
+                  <FieldLabel htmlFor="projectedEndDate" label="Projected End" />
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "w-full justify-start text-left font-normal mt-1",
+                          !form.watch("projectedEndDate") && "text-muted-foreground"
+                        )}
+                        type="button"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {form.watch("projectedEndDate") ? (
+                          format(form.watch("projectedEndDate")!, "PPP")
+                        ) : (
+                          <span>Pick a date</span>
+                        )}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={form.watch("projectedEndDate")}
+                        onSelect={(date) => date && form.setValue("projectedEndDate", date)}
+                        initialFocus
+                        className="pointer-events-auto"
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
               </div>
               
-              <div>
-                <FieldLabel htmlFor="endDate" label="End Date" />
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        "w-full justify-start text-left font-normal mt-1",
-                        !form.watch("endDate") && "text-muted-foreground"
-                      )}
-                      type="button"
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {form.watch("endDate") ? (
-                        format(form.watch("endDate")!, "PPP")
-                      ) : (
-                        <span>Pick a date</span>
-                      )}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={form.watch("endDate")}
-                      onSelect={(date) => date && form.setValue("endDate", date)}
-                      initialFocus
-                      className="pointer-events-auto"
-                    />
-                  </PopoverContent>
-                </Popover>
+              {/* Actual Start/End */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <FieldLabel htmlFor="startDate" label="Actual Start" />
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "w-full justify-start text-left font-normal mt-1",
+                          !form.watch("startDate") && "text-muted-foreground"
+                        )}
+                        type="button"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {form.watch("startDate") ? (
+                          format(form.watch("startDate")!, "PPP")
+                        ) : (
+                          <span>Pick a date</span>
+                        )}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={form.watch("startDate")}
+                        onSelect={(date) => date && form.setValue("startDate", date)}
+                        initialFocus
+                        className="pointer-events-auto"
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+                
+                <div>
+                  <FieldLabel htmlFor="endDate" label="Actual End" />
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "w-full justify-start text-left font-normal mt-1",
+                          !form.watch("endDate") && "text-muted-foreground"
+                        )}
+                        type="button"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {form.watch("endDate") ? (
+                          format(form.watch("endDate")!, "PPP")
+                        ) : (
+                          <span>Pick a date</span>
+                        )}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={form.watch("endDate")}
+                        onSelect={(date) => date && form.setValue("endDate", date)}
+                        initialFocus
+                        className="pointer-events-auto"
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
               </div>
-            </div>
+            </>
           )}
           
           <div>
