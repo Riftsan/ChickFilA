@@ -47,8 +47,12 @@ export function ChangeHistory({ changes }: ChangeHistoryProps) {
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {sortedChanges.map((change) => {
-            const config = changeTypeConfig[change.changeType];
+        {sortedChanges.map((change) => {
+            const config = changeTypeConfig[change.changeType] || { 
+              icon: Edit, 
+              label: change.changeType || "Update", 
+              color: "bg-gray-100 text-gray-700" 
+            };
             const Icon = config.icon;
             
             return (
