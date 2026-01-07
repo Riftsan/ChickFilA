@@ -65,14 +65,10 @@ export function ChangeHistory({ changes }: ChangeHistoryProps) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <Badge variant="outline" className={config.color}>
-                      {config.label}
+                    <span className="text-sm text-muted-foreground">{config.label}:</span>
+                    <Badge variant="secondary" className={config.color}>
+                      {change.fieldName || config.label}
                     </Badge>
-                    {change.fieldName && (
-                      <Badge variant="secondary" className="font-normal">
-                        {change.fieldName}
-                      </Badge>
-                    )}
                   </div>
                   
                   {(change.previousValue || change.newValue) && (
