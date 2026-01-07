@@ -18,7 +18,7 @@ export function ProjectStatusBadge({ status }: ProjectStatusBadgeProps) {
       case "Red":
         return "bg-red-500 text-white hover:bg-red-600";
       case "Rejected":
-        return "bg-slate-600 text-white hover:bg-slate-700";
+        return "bg-red-600 text-white hover:bg-red-700";
       case "Archived":
         return "bg-slate-400 text-white hover:bg-slate-500";
       default:
