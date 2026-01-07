@@ -94,7 +94,7 @@ const FieldLabel = ({ htmlFor, label, required = false }: { htmlFor: string; lab
 
 const createProjectSchema = (isEditing: boolean) => z.object({
   title: z.string().min(1, "Request name is required"),
-  status: z.enum(["Not Assigned", "Green", "Yellow", "Red"]).optional(),
+  status: z.enum(["Not Assigned", "Green", "Yellow", "Red", "Archived"]).optional(),
   innoPhase: z.enum(["Anticipate", "Understand", "Imagine", "Prototype", "Validate", "Launch"]).optional(),
   functionalArea: isEditing 
     ? z.enum(["FOH", "BOH", "SDT", "Generalist", "Leadership"]).optional()
@@ -139,8 +139,8 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
     resolver: zodResolver(projectSchema),
     defaultValues: {
       title: project?.title || "",
-      status: project?.status && ["Green", "Yellow", "Red", "Not Assigned"].includes(project.status) 
-        ? project.status as "Green" | "Yellow" | "Red" | "Not Assigned"
+      status: project?.status && ["Green", "Yellow", "Red", "Not Assigned", "Archived"].includes(project.status) 
+        ? project.status as "Green" | "Yellow" | "Red" | "Not Assigned" | "Archived"
         : "Not Assigned",
       innoPhase: project?.innoPhase,
       functionalArea: project?.functionalArea,
@@ -283,7 +283,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
                 <FieldLabel htmlFor="status" label="Status" />
                 <Select
                   value={form.watch("status") || ""}
-                  onValueChange={(value) => form.setValue("status", value as "Not Assigned" | "Green" | "Yellow" | "Red")}
+                  onValueChange={(value) => form.setValue("status", value as "Not Assigned" | "Green" | "Yellow" | "Red" | "Archived")}
                 >
                   <SelectTrigger className="mt-1">
                     <SelectValue placeholder="Select status..." />
@@ -293,6 +293,7 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
                     <SelectItem value="Green">🟢 Green</SelectItem>
                     <SelectItem value="Yellow">🟡 Yellow</SelectItem>
                     <SelectItem value="Red">🔴 Red</SelectItem>
+                    <SelectItem value="Archived">📦 Archived</SelectItem>
                   </SelectContent>
                 </Select>
                 {project?.status === "Rejected" && (
