@@ -139,9 +139,9 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
     resolver: zodResolver(projectSchema),
     defaultValues: {
       title: project?.title || "",
-      status: project?.status && ["Green", "Yellow", "Red"].includes(project.status) 
-        ? project.status as "Green" | "Yellow" | "Red" 
-        : undefined,
+      status: project?.status && ["Green", "Yellow", "Red", "Not Assigned"].includes(project.status) 
+        ? project.status as "Green" | "Yellow" | "Red" | "Not Assigned"
+        : "Not Assigned",
       innoPhase: project?.innoPhase,
       functionalArea: project?.functionalArea,
       commitmentLevel: project?.commitmentLevel || "To Be Considered",
