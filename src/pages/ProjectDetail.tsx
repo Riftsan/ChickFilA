@@ -313,14 +313,16 @@ export default function ProjectDetail() {
                     >
                       Edit Request
                     </Button>
-                    <Button
-                      variant="outline"
-                      className="bg-yellow-500/20 text-primary-foreground border-yellow-500/30 hover:bg-yellow-500/30"
-                      onClick={() => setShowRejectDialog(true)}
-                    >
-                      <XCircle className="mr-2 h-4 w-4" />
-                      Reject
-                    </Button>
+                    {project.status !== "Rejected" && (
+                      <Button
+                        variant="outline"
+                        className="bg-yellow-500/20 text-primary-foreground border-yellow-500/30 hover:bg-yellow-500/30"
+                        onClick={() => setShowRejectDialog(true)}
+                      >
+                        <XCircle className="mr-2 h-4 w-4" />
+                        Reject
+                      </Button>
+                    )}
                     <Button
                       variant="outline"
                       className="bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30 hover:bg-primary-foreground/30"

@@ -94,7 +94,7 @@ const FieldLabel = ({ htmlFor, label, required = false }: { htmlFor: string; lab
 
 const createProjectSchema = (isEditing: boolean) => z.object({
   title: z.string().min(1, "Request name is required"),
-  status: z.enum(["Not Assigned", "Green", "Yellow", "Red", "Rejected"]).optional(),
+  status: z.enum(["Not Assigned", "Green", "Yellow", "Red"]).optional(),
   innoPhase: z.enum(["Anticipate", "Understand", "Imagine", "Prototype", "Validate", "Launch"]).optional(),
   functionalArea: isEditing 
     ? z.enum(["FOH", "BOH", "SDT", "Generalist", "Leadership"]).optional()
@@ -283,7 +283,8 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
                 <FieldLabel htmlFor="status" label="Status" />
                 <Select
                   value={form.watch("status") || ""}
-                  onValueChange={(value) => form.setValue("status", value as "Not Assigned" | "Green" | "Yellow" | "Red" | "Rejected")}
+                  onValueChange={(value) => form.setValue("status", value as "Not Assigned" | "Green" | "Yellow" | "Red")}
+                  disabled={project?.status === "Rejected"}
                 >
                   <SelectTrigger className="mt-1">
                     <SelectValue placeholder="Select status..." />
@@ -293,9 +294,11 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
                     <SelectItem value="Green">🟢 Green</SelectItem>
                     <SelectItem value="Yellow">🟡 Yellow</SelectItem>
                     <SelectItem value="Red">🔴 Red</SelectItem>
-                    <SelectItem value="Rejected">🚫 Rejected</SelectItem>
                   </SelectContent>
                 </Select>
+                {project?.status === "Rejected" && (
+                  <p className="text-sm text-muted-foreground mt-1">This request has been rejected</p>
+                )}
               </div>
               
               <div>
