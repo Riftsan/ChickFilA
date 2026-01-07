@@ -108,6 +108,11 @@ export async function deleteProject(id: string): Promise<boolean> {
   });
 }
 
+export async function archiveProject(id: string): Promise<Project | null> {
+  // Archive project by setting status to "Archived"
+  return updateProject(id, { status: "Archived" });
+}
+
 // Reminder stubs
 export async function scheduleProjectReminders(
   projectId: string, 

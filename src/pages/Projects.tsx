@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { Plus, Search, Filter, UtensilsCrossed, LayoutDashboard, List, Archive } from "lucide-react";
-import { getProjects, deleteProject } from "@/services/project-service";
+import { getProjects, archiveProject } from "@/services/project-service";
 import { TrafficLightStatus, FunctionalArea, CommitmentLevel } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -75,7 +75,7 @@ export default function Projects() {
   });
 
   const archiveMutation = useMutation({
-    mutationFn: deleteProject,
+    mutationFn: archiveProject,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success("Project archived successfully");
