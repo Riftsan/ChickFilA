@@ -1,6 +1,6 @@
 // Seed data for Chick-fil-A Portfolio Management Tool
 
-import { Project, Person, Milestone, Budget, ResourceNeed, Accomplishment, ProjectMaterial, CollaborationNote, FunctionalArea, CommitmentLevel, BusinessOutcome, LevelOfEffort, RequestedBy, TrafficLightStatus, InnoPhase, ProjectCategory, RestaurantArea, ProjectOwnership, ProjectGroup, StakeholderEntry } from "@/types";
+import { Project, Person, Milestone, Budget, ResourceNeed, Accomplishment, ProjectMaterial, CollaborationNote, FunctionalArea, CommitmentLevel, BusinessOutcome, LevelOfEffort, RequestedBy, TrafficLightStatus, InnoPhase, ProjectCategory, RestaurantArea, ProjectOwnership, StakeholderEntry } from "@/types";
 
 export const samplePeople: Person[] = [
   { id: "1", name: "Anna Chen", email: "anna.chen@chick-fil-a.com", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=anna" },
