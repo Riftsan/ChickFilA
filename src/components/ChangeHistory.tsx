@@ -65,9 +65,9 @@ export function ChangeHistory({ changes }: ChangeHistoryProps) {
                       {config.label}
                     </Badge>
                     {change.fieldName && (
-                      <span className="text-sm text-muted-foreground">
+                      <Badge variant="secondary" className="font-normal">
                         {change.fieldName}
-                      </span>
+                      </Badge>
                     )}
                   </div>
                   

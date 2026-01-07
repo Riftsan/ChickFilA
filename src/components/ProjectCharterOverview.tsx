@@ -2,6 +2,7 @@ import { Project, InnoPhase } from "@/types";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ProjectStatusBadge } from "@/components/ProjectStatusBadge";
 import { cn } from "@/lib/utils";
 
 interface ProjectCharterOverviewProps {
@@ -21,9 +22,12 @@ export function ProjectCharterOverview({ project }: ProjectCharterOverviewProps)
               <p className="text-xs uppercase tracking-wide opacity-80">Project Charter</p>
               <h2 className="text-xl font-bold mt-1">{project.title}</h2>
             </div>
-            <div className="text-right">
-              <p className="text-xs uppercase tracking-wide opacity-80">Design</p>
-              <p className="text-sm font-medium">Restaurant Development</p>
+            <div className="flex items-center gap-4">
+              <ProjectStatusBadge status={project.status} />
+              <div className="text-right">
+                <p className="text-xs uppercase tracking-wide opacity-80">Design</p>
+                <p className="text-sm font-medium">Restaurant Development</p>
+              </div>
             </div>
           </div>
         </div>
