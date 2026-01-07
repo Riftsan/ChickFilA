@@ -182,7 +182,7 @@ export function MilestoneTimeline({ milestones, onAdd, onEdit, onDelete, editabl
         
         <div className="space-y-4">
           {sortedMilestones.map((milestone) => {
-            const config = statusConfig[milestone.status];
+            const config = statusConfig[milestone.status] || statusConfig["Not Started"];
             const Icon = config.icon;
             const isPast = new Date(milestone.targetDate) < new Date();
             const isOverdue = isPast && milestone.status !== "Completed";
