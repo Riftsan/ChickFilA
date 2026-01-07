@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
-import { Plus, Search, Filter, UtensilsCrossed, LayoutDashboard, List, Archive } from "lucide-react";
+import { Plus, Search, Filter, UtensilsCrossed, LayoutDashboard, List, Archive, Settings } from "lucide-react";
 import { getProjects, archiveProject } from "@/services/project-service";
 import { TrafficLightStatus, FunctionalArea, CommitmentLevel, ProjectCategory } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,7 @@ import { ProjectsTableSkeleton } from "@/components/LoadingSkeleton";
 import { RoleGuard } from "@/components/RoleGuard";
 import { NewProjectWizard } from "@/components/NewProjectWizard";
 import { PortfolioDashboard } from "@/components/PortfolioDashboard";
+import { PeopleLeaderMappingManager } from "@/components/PeopleLeaderMapping";
 import { getCurrentUser } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
@@ -64,7 +65,7 @@ export default function Projects() {
   const [commitmentFilter, setCommitmentFilter] = useState<CommitmentLevel[]>([]);
   const [categoryFilter, setCategoryFilter] = useState<ProjectCategory[]>([]);
   const [showNewProjectDialog, setShowNewProjectDialog] = useState(false);
-  const [viewMode, setViewMode] = useState<"dashboard" | "list">("dashboard");
+  const [viewMode, setViewMode] = useState<"dashboard" | "list" | "settings">("dashboard");
   const [projectToDelete, setProjectToDelete] = useState<string | null>(null);
   
   const user = getCurrentUser();
@@ -181,7 +182,7 @@ export default function Projects() {
       <main className="container mx-auto p-6 animate-fade-in">
         {/* View Toggle & Filters */}
         <div className="flex flex-wrap items-center gap-4 mb-6">
-          <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as "dashboard" | "list")}>
+          <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as "dashboard" | "list" | "settings")}>
             <TabsList className="border-2">
               <TabsTrigger value="dashboard" className="gap-2">
                 <LayoutDashboard className="h-4 w-4" />
@@ -190,6 +191,10 @@ export default function Projects() {
               <TabsTrigger value="list" className="gap-2">
                 <List className="h-4 w-4" />
                 List View
+              </TabsTrigger>
+              <TabsTrigger value="settings" className="gap-2">
+                <Settings className="h-4 w-4" />
+                Settings
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -346,6 +351,11 @@ export default function Projects() {
         {/* Dashboard View */}
         {viewMode === "dashboard" && projects && (
           <PortfolioDashboard projects={projects} selectedAreas={areaFilter} />
+        )}
+
+        {/* Settings View */}
+        {viewMode === "settings" && (
+          <PeopleLeaderMappingManager />
         )}
 
         {/* List View */}
