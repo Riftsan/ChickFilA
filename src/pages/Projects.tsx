@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
-import { Plus, Search, Filter, UtensilsCrossed, LayoutDashboard, List, Trash2 } from "lucide-react";
+import { Plus, Search, Filter, UtensilsCrossed, LayoutDashboard, List, Archive } from "lucide-react";
 import { getProjects, deleteProject } from "@/services/project-service";
 import { TrafficLightStatus, FunctionalArea, CommitmentLevel } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -74,15 +74,15 @@ export default function Projects() {
     queryFn: getProjects,
   });
 
-  const deleteMutation = useMutation({
+  const archiveMutation = useMutation({
     mutationFn: deleteProject,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
-      toast.success("Project deleted successfully");
+      toast.success("Project archived successfully");
       setProjectToDelete(null);
     },
     onError: () => {
-      toast.error("Failed to delete project");
+      toast.error("Failed to archive project");
     },
   });
   
@@ -123,9 +123,9 @@ export default function Projects() {
     );
   };
 
-  const handleDeleteProject = () => {
+  const handleArchiveProject = () => {
     if (projectToDelete) {
-      deleteMutation.mutate(projectToDelete);
+      archiveMutation.mutate(projectToDelete);
     }
   };
   
@@ -404,7 +404,7 @@ export default function Projects() {
                                 setProjectToDelete(project.id);
                               }}
                             >
-                              <Trash2 className="h-4 w-4" />
+                              <Archive className="h-4 w-4" />
                             </Button>
                           </TableCell>
                         )}
@@ -427,22 +427,22 @@ export default function Projects() {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation Dialog */}
+      {/* Archive Confirmation Dialog */}
       <AlertDialog open={!!projectToDelete} onOpenChange={() => setProjectToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Project?</AlertDialogTitle>
+            <AlertDialogTitle>Archive Project?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the project.
+              This will archive the project. You can restore it later if needed.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction 
-              onClick={handleDeleteProject}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={handleArchiveProject}
+              className="bg-amber-600 text-white hover:bg-amber-700"
             >
-              Delete
+              Archive
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
