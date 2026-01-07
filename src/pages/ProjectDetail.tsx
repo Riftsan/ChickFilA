@@ -101,6 +101,7 @@ export default function ProjectDetail() {
       const changeEntry: ChangeEntry = {
         id: `change-${Date.now()}`,
         changeType: "archive",
+        fieldName: "Status",
         previousValue: project?.status,
         newValue: "Archived",
         reason: reason || undefined,
@@ -135,6 +136,7 @@ export default function ProjectDetail() {
       const changeEntry: ChangeEntry = {
         id: `change-${Date.now()}`,
         changeType: "rejection",
+        fieldName: "Status",
         previousValue: project?.status,
         newValue: "Rejected",
         reason: reason,
