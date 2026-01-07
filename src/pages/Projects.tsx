@@ -54,7 +54,7 @@ import { cn } from "@/lib/utils";
 
 const FUNCTIONAL_AREAS: FunctionalArea[] = ["FOH", "BOH", "SDT", "Generalist", "Leadership"];
 const COMMITMENT_LEVELS: CommitmentLevel[] = ["To Be Considered", "High", "On Deck", "Backlog"];
-const STATUS_OPTIONS: TrafficLightStatus[] = ["Green", "Yellow", "Red"];
+const STATUS_OPTIONS: TrafficLightStatus[] = ["Green", "Yellow", "Red", "Archived"];
 
 export default function Projects() {
   const [searchTerm, setSearchTerm] = useState("");
