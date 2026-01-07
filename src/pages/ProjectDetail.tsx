@@ -177,21 +177,74 @@ export default function ProjectDetail() {
   
 
   const handleProjectSubmit = (data: Partial<Project>) => {
-    // Track status changes
     const changes: ChangeEntry[] = [...(project?.changeHistory || [])];
+    const changedBy = {
+      id: currentUser.email,
+      name: currentUser.email.split("@")[0].replace(".", " ").replace(/\b\w/g, l => l.toUpperCase()),
+      email: currentUser.email
+    };
     
+    // Track status changes
     if (data.status && project?.status && data.status !== project.status) {
       changes.push({
-        id: `change-${Date.now()}`,
+        id: `change-${Date.now()}-status`,
         changeType: "status_change",
         fieldName: "Status",
         previousValue: project.status,
         newValue: data.status,
-        changedBy: {
-          id: currentUser.email,
-          name: currentUser.email.split("@")[0].replace(".", " ").replace(/\b\w/g, l => l.toUpperCase()),
-          email: currentUser.email
-        },
+        changedBy,
+        changedAt: new Date()
+      });
+    }
+    
+    // Track project name changes
+    if (data.title && project?.title && data.title !== project.title) {
+      changes.push({
+        id: `change-${Date.now()}-title`,
+        changeType: "field_update",
+        fieldName: "Project Name",
+        previousValue: project.title,
+        newValue: data.title,
+        changedBy,
+        changedAt: new Date()
+      });
+    }
+    
+    // Track functional area changes
+    if (data.functionalArea && project?.functionalArea && data.functionalArea !== project.functionalArea) {
+      changes.push({
+        id: `change-${Date.now()}-funcarea`,
+        changeType: "field_update",
+        fieldName: "Functional Area",
+        previousValue: project.functionalArea,
+        newValue: data.functionalArea,
+        changedBy,
+        changedAt: new Date()
+      });
+    }
+    
+    // Track problem to solve changes
+    if (data.problemToSolve !== undefined && project?.problemToSolve !== undefined && data.problemToSolve !== project.problemToSolve) {
+      changes.push({
+        id: `change-${Date.now()}-problem`,
+        changeType: "field_update",
+        fieldName: "Problem to Solve",
+        previousValue: project.problemToSolve || "(empty)",
+        newValue: data.problemToSolve || "(empty)",
+        changedBy,
+        changedAt: new Date()
+      });
+    }
+    
+    // Track additional information changes
+    if (data.additionalInfo !== undefined && project?.additionalInfo !== undefined && data.additionalInfo !== project.additionalInfo) {
+      changes.push({
+        id: `change-${Date.now()}-addinfo`,
+        changeType: "field_update",
+        fieldName: "Additional Information",
+        previousValue: project.additionalInfo || "(empty)",
+        newValue: data.additionalInfo || "(empty)",
+        changedBy,
         changedAt: new Date()
       });
     }
