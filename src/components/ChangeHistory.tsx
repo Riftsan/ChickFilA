@@ -9,10 +9,10 @@ interface ChangeHistoryProps {
 }
 
 const changeTypeConfig: Record<ChangeEntry["changeType"], { icon: React.ElementType; label: string; color: string }> = {
-  status_change: { icon: RefreshCw, label: "Status Change", color: "bg-blue-100 text-blue-700" },
+  status_change: { icon: RefreshCw, label: "Field Update", color: "bg-blue-100 text-blue-700" },
   field_update: { icon: Edit, label: "Field Update", color: "bg-gray-100 text-gray-700" },
-  rejection: { icon: XCircle, label: "Rejected", color: "bg-red-100 text-red-700" },
-  archive: { icon: Archive, label: "Archived", color: "bg-amber-100 text-amber-700" },
+  rejection: { icon: XCircle, label: "Field Update", color: "bg-red-100 text-red-700" },
+  archive: { icon: Archive, label: "Field Update", color: "bg-amber-100 text-amber-700" },
 };
 
 export function ChangeHistory({ changes }: ChangeHistoryProps) {
