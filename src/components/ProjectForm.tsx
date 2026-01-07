@@ -10,7 +10,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Project, Person, TrafficLightStatus, InnoPhase, FunctionalArea, CommitmentLevel, ProjectOwnership, ProjectCategory, RestaurantArea, BusinessOutcome, RequestedBy, LevelOfEffort, Sponsor, AssessmentValidation } from "@/types";
+import { Project, Person, TrafficLightStatus, InnoPhase, FunctionalArea, CommitmentLevel, ProjectOwnership, ProjectCategory, RestaurantArea, BusinessOutcome, RequestedBy, LevelOfEffort, Sponsor, AssessmentValidation, LevelOfRisk, AssessmentStatus } from "@/types";
+import { getSuggestedStaffLead } from "@/services/people-leader-service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -49,6 +50,8 @@ const BUSINESS_OUTCOMES: BusinessOutcome[] = ["POV", "Strategy", "Standard", "De
 const REQUESTED_BY: RequestedBy[] = ["Design Consultant", "Project Leader", "Design Development Leadership", "Design Operations", "External Partner", "Other"];
 const SPONSORS: Sponsor[] = ["Design Leadership", "Develop Leadership"];
 const ASSESSMENT_VALIDATIONS: AssessmentValidation[] = ["Yes", "No"];
+const LEVELS_OF_RISK: LevelOfRisk[] = ["High", "Medium", "Low"];
+const ASSESSMENT_STATUSES: AssessmentStatus[] = ["Pass", "Fail", "Pending"];
 
 // Field help text descriptions
 const FIELD_HELP: Record<string, string> = {
@@ -67,6 +70,8 @@ const FIELD_HELP: Record<string, string> = {
   additionalInfo: "Any extra context, notes, or background information relevant to the project.",
   sponsor: "Executive sponsor: Design Leadership or Develop Leadership.",
   assessmentValidation: "Whether formal assessment and validation activities are required.",
+  levelOfRisk: "Risk level for this project: High, Medium, or Low.",
+  assessmentStatus: "Current assessment status: Pass, Fail, or Pending.",
   requestDate: "The date when this project was initially requested.",
   projectedStartDate: "The projected start date for project work.",
   projectedEndDate: "The projected completion date for the project.",
@@ -110,6 +115,8 @@ const createProjectSchema = (isEditing: boolean) => z.object({
   additionalInfo: z.string().optional(),
   sponsor: z.enum(["Design Leadership", "Develop Leadership"]).optional(),
   assessmentValidation: z.enum(["Yes", "No"]).optional(),
+  levelOfRisk: z.enum(["High", "Medium", "Low"]).optional(),
+  assessmentStatus: z.enum(["Pass", "Fail", "Pending"]).optional(),
   requestDate: z.date().optional(),
   projectedStartDate: z.date().optional(),
   projectedEndDate: z.date().optional(),
@@ -154,6 +161,8 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
       additionalInfo: project?.additionalInfo || "",
       sponsor: project?.sponsor,
       assessmentValidation: project?.assessmentValidation,
+      levelOfRisk: project?.levelOfRisk,
+      assessmentStatus: project?.assessmentStatus,
       requestDate: project?.requestDate ? new Date(project.requestDate) : new Date(),
       projectedStartDate: project?.projectedStartDate ? new Date(project.projectedStartDate) : undefined,
       projectedEndDate: project?.projectedEndDate ? new Date(project.projectedEndDate) : undefined,
@@ -327,7 +336,16 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
               <FieldLabel htmlFor="functionalArea" label="Functional Area" required={!isEditing} />
               <Select
                 value={form.watch("functionalArea") || ""}
-                onValueChange={(value) => form.setValue("functionalArea", value as FunctionalArea)}
+                onValueChange={async (value) => {
+                  form.setValue("functionalArea", value as FunctionalArea);
+                  // Auto-suggest staff lead based on functional area
+                  if (!selectedStaffLead && !isEditing) {
+                    const suggested = await getSuggestedStaffLead(value as FunctionalArea);
+                    if (suggested) {
+                      setSelectedStaffLead(suggested);
+                    }
+                  }
+                }}
               >
                 <SelectTrigger className="mt-1">
                   <SelectValue placeholder="Select area..." />
@@ -513,6 +531,44 @@ export function ProjectForm({ project, onSubmit, onCancel, isLoading }: ProjectF
               </Select>
             </div>
           </div>
+          
+          {isEditing && (
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <FieldLabel htmlFor="levelOfRisk" label="Level of Risk" />
+                <Select
+                  value={form.watch("levelOfRisk") || ""}
+                  onValueChange={(value) => form.setValue("levelOfRisk", value as LevelOfRisk)}
+                >
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="Select risk level..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {LEVELS_OF_RISK.map(risk => (
+                      <SelectItem key={risk} value={risk}>{risk}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div>
+                <FieldLabel htmlFor="assessmentStatus" label="Assessment" />
+                <Select
+                  value={form.watch("assessmentStatus") || ""}
+                  onValueChange={(value) => form.setValue("assessmentStatus", value as AssessmentStatus)}
+                >
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="Select status..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ASSESSMENT_STATUSES.map(status => (
+                      <SelectItem key={status} value={status}>{status}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
           
           {isEditing && (
             <>
