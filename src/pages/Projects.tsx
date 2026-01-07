@@ -251,7 +251,7 @@ export default function Projects() {
                           htmlFor={`status-${status}`}
                           className="text-sm font-normal cursor-pointer flex-1"
                         >
-                          {status === "Green" ? "🟢" : status === "Yellow" ? "🟡" : "🔴"} {status}
+                          {status === "Green" ? "🟢" : status === "Yellow" ? "🟡" : status === "Red" ? "🔴" : "📦"} {status}
                         </Label>
                       </div>
                     ))}
