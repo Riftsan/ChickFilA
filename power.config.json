@@ -1,0 +1,13 @@
+{
+  "appId": "c20134ef-6fa7-4e3b-a80d-f14a4b7a93d6",
+  "appDisplayName": "Portafolio Management",
+  "description": null,
+  "environmentId": "Default-4db4ecf6-3c9a-4d3d-8185-c9332a3a667a",
+  "buildPath": "dist",
+  "buildEntryPoint": "index.html",
+  "logoPath": "Default",
+  "localAppUrl": "http://localhost:8080",
+  "region": "prod",
+  "connectionReferences": {},
+  "databaseReferences": {}
+}

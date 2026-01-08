@@ -45,13 +45,18 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
   }
 }
 
+const getRouterBaseName = () => {
+  const basePath = new URL(".", window.location.href).pathname.replace(/\/$/, "");
+  return basePath === "" ? "/" : basePath;
+};
+
 const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <BrowserRouter>
+        <BrowserRouter basename={getRouterBaseName()}>
           <Routes>
             <Route path="/" element={<Projects />} />
             <Route path="/project/:id" element={<ProjectDetail />} />
