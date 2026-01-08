@@ -4,8 +4,7 @@ import {
   getAllMappings, 
   addLeaderMapping, 
   removeLeaderMapping, 
-  updateLeaderMapping,
-  resetToDefaults 
+  updateLeaderMapping
 } from "@/services/people-leader-service";
 import { samplePeople } from "@/lib/seed-data";
 import { Button } from "@/components/ui/button";
@@ -19,7 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { PersonChip } from "@/components/PersonChip";
-import { Trash2, Star, StarOff, Plus, RotateCcw } from "lucide-react";
+import { Trash2, Star, StarOff, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 const FUNCTIONAL_AREAS: FunctionalArea[] = ["FOH", "BOH", "SDT", "Generalist", "Leadership"];
@@ -78,11 +77,6 @@ export function PeopleLeaderMappingManager() {
     toast.success(currentlyPrimary ? "Primary status removed" : "Set as primary leader");
   }
 
-  async function handleReset() {
-    await resetToDefaults();
-    await loadMappings();
-    toast.success("Reset to default mappings");
-  }
 
   // Group mappings by functional area
   const groupedMappings = FUNCTIONAL_AREAS.map(area => ({
@@ -97,18 +91,10 @@ export function PeopleLeaderMappingManager() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle>People Leader Mappings</CardTitle>
-            <CardDescription>
-              Map functional areas to their leaders for auto-assignment when creating projects
-            </CardDescription>
-          </div>
-          <Button variant="outline" size="sm" onClick={handleReset}>
-            <RotateCcw className="h-4 w-4 mr-2" />
-            Reset to Defaults
-          </Button>
-        </div>
+        <CardTitle>People Leader Mappings</CardTitle>
+        <CardDescription>
+          Map functional areas to their leaders for auto-assignment when creating projects
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Add new mapping */}
