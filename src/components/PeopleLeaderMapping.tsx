@@ -26,6 +26,7 @@ const FUNCTIONAL_AREAS: FunctionalArea[] = ["FOH", "BOH", "SDT", "Generalist", "
 export function PeopleLeaderMappingManager() {
   const [mappings, setMappings] = useState<PeopleLeaderMapping[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isAddingNew, setIsAddingNew] = useState(false);
   const [selectedArea, setSelectedArea] = useState<FunctionalArea | "">("");
   const [selectedPerson, setSelectedPerson] = useState<string>("");
 
@@ -62,6 +63,7 @@ export function PeopleLeaderMappingManager() {
     await loadMappings();
     setSelectedArea("");
     setSelectedPerson("");
+    setIsAddingNew(false);
     toast.success("Leader mapping added");
   }
 
@@ -98,38 +100,48 @@ export function PeopleLeaderMappingManager() {
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Add new mapping */}
-        <div className="flex gap-3 items-end p-4 bg-muted/50 rounded-lg">
-          <div className="flex-1">
-            <label className="text-sm font-medium mb-1 block">Functional Area</label>
-            <Select value={selectedArea} onValueChange={(v) => setSelectedArea(v as FunctionalArea)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select area..." />
-              </SelectTrigger>
-              <SelectContent>
-                {FUNCTIONAL_AREAS.map(area => (
-                  <SelectItem key={area} value={area}>{area}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex-1">
-            <label className="text-sm font-medium mb-1 block">Person</label>
-            <Select value={selectedPerson} onValueChange={setSelectedPerson}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select person..." />
-              </SelectTrigger>
-              <SelectContent>
-                {samplePeople.map(person => (
-                  <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <Button onClick={handleAddMapping}>
+        {!isAddingNew ? (
+          <Button onClick={() => setIsAddingNew(true)} variant="outline">
             <Plus className="h-4 w-4 mr-2" />
-            Add
+            Add Leader Mapping
           </Button>
-        </div>
+        ) : (
+          <div className="flex gap-3 items-end p-4 bg-muted/50 rounded-lg">
+            <div className="flex-1">
+              <label className="text-sm font-medium mb-1 block">Functional Area</label>
+              <Select value={selectedArea} onValueChange={(v) => setSelectedArea(v as FunctionalArea)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select area..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {FUNCTIONAL_AREAS.map(area => (
+                    <SelectItem key={area} value={area}>{area}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex-1">
+              <label className="text-sm font-medium mb-1 block">Person</label>
+              <Select value={selectedPerson} onValueChange={setSelectedPerson}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select person..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {samplePeople.map(person => (
+                    <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <Button onClick={handleAddMapping}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add
+            </Button>
+            <Button variant="ghost" onClick={() => { setIsAddingNew(false); setSelectedArea(""); setSelectedPerson(""); }}>
+              Cancel
+            </Button>
+          </div>
+        )}
 
         {/* Mappings by area */}
         <div className="space-y-4">
