@@ -169,15 +169,15 @@ const LIST_NAME = "Portafolio Management";
 
   // ========== NOTE (Multi-line Text) FIELDS ==========
   const noteFields = [
-    { internalName: "ChangeHistoryJSON", displayName: "Change History (JSON)", description: "JSON data for change history/audit trail" },
-    { internalName: "MilestonesJSON", displayName: "Milestones (JSON)", description: "JSON data for project milestones" },
-    { internalName: "AccomplishmentsJSON", displayName: "Accomplishments (JSON)", description: "JSON data for accomplishments" },
-    { internalName: "ResourceNeedsJSON", displayName: "Resource Needs (JSON)", description: "JSON data for resource allocations" },
-    { internalName: "MaterialsJSON", displayName: "Materials (JSON)", description: "JSON data for project materials" },
-    { internalName: "CollaborationNotesJSON", displayName: "Collaboration Notes (JSON)", description: "JSON data for collaboration notes" },
-    { internalName: "InvoicesJSON", displayName: "Invoices (JSON)", description: "JSON data for invoice entries" },
-    { internalName: "DesignStakeholdersJSON", displayName: "Design Stakeholders (JSON)", description: "JSON data for design stakeholders" },
-    { internalName: "EnterpriseStakeholdersJSON", displayName: "Enterprise Stakeholders (JSON)", description: "JSON data for enterprise stakeholders" },
+    { internalName: "ChangeHistory", displayName: "Change History", description: "Change history and audit trail data" },
+    { internalName: "Milestones", displayName: "Milestones", description: "Project milestones data" },
+    { internalName: "Accomplishments", displayName: "Accomplishments", description: "Project accomplishments data" },
+    { internalName: "ResourceNeeds", displayName: "Resource Needs", description: "Resource allocation data" },
+    { internalName: "Materials", displayName: "Materials", description: "Project materials data" },
+    { internalName: "CollaborationNotes", displayName: "Collaboration Notes", description: "Collaboration notes data" },
+    { internalName: "Invoices", displayName: "Invoices", description: "Invoice entries data" },
+    { internalName: "DesignStakeholders", displayName: "Design Stakeholders", description: "Design stakeholders data" },
+    { internalName: "EnterpriseStakeholders", displayName: "Enterprise Stakeholders", description: "Enterprise stakeholders data" },
   ];
 
   // =====================
